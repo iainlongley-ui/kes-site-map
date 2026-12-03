@@ -189,6 +189,7 @@ body.picking #lyr{display:none!important}body.picking .pickbar{top:auto;bottom:1
 body.appro #bedb{display:none}.ou{padding:5px 0;border-bottom:1px solid #edf1f5;font-size:13px}.ou small{display:block;color:var(--mut)}.oa button{font:600 11px Archivo;margin:3px 6px 0 0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:2px 9px;cursor:pointer}
 #k3d{display:none;position:fixed;inset:0;z-index:60;background:#eef1f4}#k3d.k3d-open{display:block}
 .k3d-loading{display:flex;align-items:center;justify-content:center;height:100%;color:#51607a;font:600 16px/1.3 Archivo,sans-serif}
+body.k3d-panelup #panel{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;height:62vh!important;width:100%!important;max-width:none!important;z-index:70;border:0;border-top:2px solid var(--line);box-shadow:0 -8px 28px rgba(20,30,50,.35);border-radius:14px 14px 0 0;overflow:auto}
 .k3d-wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column}
 .k3d-canvas{flex:1;width:100%;touch-action:none;background:#eef2f6}
 .k3d-topbar{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:2}
@@ -272,7 +273,7 @@ function pick(g){cur=g;curFloor=null;document.querySelectorAll('.bld').forEach(e
   document.getElementById('back').style.display='block';document.getElementById('hint').style.display='none';
   flyTo(fitBox(bbox(g),2.6),1500,true);actRoom=null;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';gRT.innerHTML='';buildRooms(g);render();
   if(window.HAS3D&&HAS3D.has(g))open3D(g)}
-function home(){document.body.classList.remove('sel');document.body.classList.remove('hasrooms');gR.innerHTML='';gN.innerHTML='';gRT.innerHTML='';actRoom=null;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';cur=null;curFloor=null;document.querySelectorAll('.bld.sel').forEach(e=>e.classList.remove('sel'));
+function home(){document.body.classList.remove('sel');document.body.classList.remove('hasrooms');document.body.classList.remove('k3d-panelup');gR.innerHTML='';gN.innerHTML='';gRT.innerHTML='';actRoom=null;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';cur=null;curFloor=null;document.querySelectorAll('.bld.sel').forEach(e=>e.classList.remove('sel'));
   document.querySelectorAll('.tag.on').forEach(e=>e.classList.remove('on'));
   document.getElementById('back').style.display='none';document.getElementById('hint').style.display='';
   flyTo(fullBox(),1200,true);render()}
@@ -669,7 +670,8 @@ function appPost(type,o){try{parent!==window&&parent.postMessage(Object.assign({
 const appBld=g=>APPD&&APPD.buildings.find(b=>b.code===appCodes(g)[0]);
 const roomRec=(g,n)=>APPD&&APPD.rooms.find(r=>appCodes(g).includes(r.building_code)&&lc(r.name)===lc(n));
 // looks up by SCC code, not name - needed wherever several Room records can share a name (a merged room)
-const roomRecByCode=(g,c)=>APPD&&APPD.rooms.find(r=>appCodes(g).includes(r.building_code)&&r.scc_room===c);
+const normC=s=>(s||'').toString().trim().toUpperCase();
+const roomRecByCode=(g,c)=>APPD&&APPD.rooms.find(r=>appCodes(g).includes(r.building_code)&&normC(r.scc_room)===normC(c));
 const roomReacts=(g,n)=>APPD?APPD.reacts.filter(x=>appCodes(g).includes(x.building_code)&&lc(x.room)===lc(n)&&n):[];
 const roomOcc=(g,n)=>APPD?APPD.occ.filter(o=>appCodes(g).includes(o.building_code)&&lc(o.room_name)===lc(n)&&o.status!=='Rejected'&&o.status!=='Ended'):[];
 function appBldInfo(g){if(!APPD)return '';const cs=appCodes(g),n=APPD.reacts.filter(x=>cs.includes(x.building_code)).length;return '<div class="sub"><b>'+n+'</b> open REACT'+(n===1?'':'s')+' in this building</div>'}
@@ -1051,7 +1053,7 @@ window.HAS3D=new Set(['BA','DT','QB','GA','JH','HB','KH','5152','SP','4243','BY'
 // Add to this as Iain confirms which room is the actual physical link for each case.
 window.K3D_LINKS={};
 let __k3dPendingRoom=null;
-function open3D(g){const root=document.getElementById('k3d');
+function open3D(g){const root=document.getElementById('k3d');document.body.classList.remove('k3d-panelup');
   KES3D.open(root,g,'3d/'+g+'.json',{
     links:K3D_LINKS[g]||null,
     roomInfo:(code)=>{if(!APPD)return '';const rec=roomRecByCode(g,code);if(!rec)return 'Not yet linked to a KES room';
@@ -1066,7 +1068,9 @@ function open3D(g){const root=document.getElementById('k3d');
       curFloor=(curFloor===ourFloor)?null:ourFloor;renderBuilding();keepQ();applyFloor(true);if(window.paint)paint();
       if(__k3dPendingRoom){const c=__k3dPendingRoom;__k3dPendingRoom=null;if((D.roompolys[g]||{})[c])setTimeout(()=>locate(c),50)}
     },
-    onRoom:(code)=>{__k3dPendingRoom=code}
+    onRoom:(code)=>{__k3dPendingRoom=code},
+    onClose:()=>{home()},
+    onInfo:()=>{document.body.classList.toggle('k3d-panelup')}
   }).catch(err=>{console.error(err);KES3D.close(root);alert('3D model not available for this building yet.')});
 }
 function close3D(){KES3D.close(document.getElementById('k3d'))}

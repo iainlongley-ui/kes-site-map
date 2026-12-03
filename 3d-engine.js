@@ -19,6 +19,7 @@ function makeInstance(root){
   root.innerHTML = '<div class="k3d-wrap">'
     +'<canvas class="k3d-canvas"></canvas>'
     +'<div class="k3d-topbar"><select class="k3d-floor"></select>'
+      +'<button class="k3d-btn k3d-bldinfo">ℹ Building info</button>'
       +'<button class="k3d-btn k3d-flat" hidden>Flat floor plan</button>'
       +'<button class="k3d-btn k3d-close">✕ Close</button></div>'
     +'<div class="k3d-title"></div>'
@@ -41,10 +42,10 @@ function makeInstance(root){
   const $=(sel)=>root.querySelector(sel);
   const V=$('.k3d-canvas'), X=V.getContext('2d');
   const elR=$('.k3d-r'), elT=$('.k3d-t'), elZ=$('.k3d-z'), elH=$('.k3d-h'), elHv=$('.k3d-hv');
-  const elFloor=$('.k3d-floor'), elFlat=$('.k3d-flat'), elClose=$('.k3d-close'), elTitle=$('.k3d-title');
+  const elFloor=$('.k3d-floor'), elFlat=$('.k3d-flat'), elClose=$('.k3d-close'), elTitle=$('.k3d-title'), elBldInfo=$('.k3d-bldinfo');
   const elInfo=$('.k3d-info'), elLab=$('.k3d-lab'), elRf=$('.k3d-rf'), elFu=$('.k3d-fu'), elTop=$('.k3d-top'), elRs=$('.k3d-rs'), elAll=$('.k3d-all');
 
-  let A=[], D=null, M, span, C=[0,0], furn=true, lab=true, hit=[], sel=-1, solid=false, roofOn=true, back=null, onFloor=null, onRoom=null, groupKey='', links=null, roomInfo=null;
+  let A=[], D=null, M, span, C=[0,0], furn=true, lab=true, hit=[], sel=-1, solid=false, roofOn=true, back=null, onFloor=null, onRoom=null, onClose=null, onInfo=null, groupKey='', links=null, roomInfo=null;
   const linkText=code=>links&&links[code];
   const sc=()=>D.s, wh=()=>D.roof?span*sc()*.012:+elH.value;
   const ext=()=>{const xs=D.w.flatMap(w=>[w[0],w[2]]),ys=D.w.flatMap(w=>[w[1],w[3]]);M=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))};
@@ -155,7 +156,8 @@ function makeInstance(root){
   elLab.onclick=()=>{lab=!lab;draw()};
   elTop.onclick=()=>{elR.value=0;elT.value=90;draw()};
   elRs.onclick=()=>{sel=-1;elAll.hidden=true;C=[...M];elR.value=35;elT.value=48;elZ.value=100;elH.value=2.7;draw()};
-  elClose.onclick=()=>{root.innerHTML='';root.classList.remove('k3d-open')};
+  elClose.onclick=()=>{root.innerHTML='';root.classList.remove('k3d-open');if(onClose)onClose()};
+  elBldInfo.onclick=()=>{if(onInfo)onInfo()};
 
   function show(i){D=A[i];roofOn=true;solid=false;elRf.hidden=!D.ext;elFu.hidden=!!D.ext;elRf.textContent='Lift roof off';
     elFlat.hidden=!!D.ext||!D.ourFloor;
@@ -169,7 +171,7 @@ function makeInstance(root){
 
   return {
     load(gk, records, opts){
-      groupKey=gk;A=records;onFloor=(opts&&opts.onFloor)||null;onRoom=(opts&&opts.onRoom)||null;links=(opts&&opts.links)||null;roomInfo=(opts&&opts.roomInfo)||null;
+      groupKey=gk;A=records;onFloor=(opts&&opts.onFloor)||null;onRoom=(opts&&opts.onRoom)||null;onClose=(opts&&opts.onClose)||null;onInfo=(opts&&opts.onInfo)||null;links=(opts&&opts.links)||null;roomInfo=(opts&&opts.roomInfo)||null;
       elFloor.innerHTML='';
       A.forEach((rec,j)=>{if(rec.fl!=='Outside and roof')elFloor.add(new Option(rec.fl.replace('Floor -1','Basement/Lower').replace(/^Floor /,'Floor '), j))});
       const extIdx=A.findIndex(r=>r.fl==='Outside and roof');
