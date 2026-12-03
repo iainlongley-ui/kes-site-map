@@ -1,5 +1,12 @@
 # Changelog
 
+## v48 (3 Dec 2026)
+- Every building's room view was rendered in a 3D oblique extrusion, every room the same flat navy tint, with labels appearing only on the room you'd clicked. Iain, after seeing a flat, colour-coded, always-labelled schematic made elsewhere in under a minute: "every building needs to render like what you built for me in the separate chat." He's right - this is a better default for every building, not a one-off style for 51-52.
+- Room view is now flat site-wide (no wall extrusion), every room coloured by type (Teaching/Resources/Store/WC/Circulation/Office/Plant, inferred from the SCC description) with a legend bottom-left, and every room carries its own label (KES name if matched, SCC code + type otherwise) all the time, not just the selected room - matching the clarity of a simple architect's room-use plan instead of a 3D model.
+- A leftover "colour the whole floor by a single floor colour" feature was fighting the new per-room colours (one wash fill overriding them); removed since it no longer serves a purpose once rooms carry their own colour.
+- Labels size themselves to the room and are skipped (not crammed in) when a room is too small to hold one legibly - the room still shows its colour, just no overlapping text.
+- Checked this generalises past 51-52: Q Block (40 rooms, several unmatched) and H Block (multi-floor, floor switching) both render correctly with the new style.
+
 ## v46 (3 Dec 2026)
 - v44's rectangle grid still had rooms that didn't share edges: a thin uncovered gap between G0009 and G0010, and G0001 drawn wide enough to overlap G0009 and G0004 - Iain, after a flat/no-gap test render: "none of the rooms touch, apart from where they overlap." Re-read the floor plan photo properly this time (it has no corridor strip in the G0007/G0009/G0010 row at all - those three just sit side by side) and rebuilt G0009, G0010, G0006, G0001, G0002 and G0003 so every boundary matches its neighbour exactly: G0009 now runs straight through to meet G0010, G0001 is a plain small rectangle holding just the corridor, and G0002/G0003 (the two WCs) split the remaining strip next to it. The small entrance-porch notch in the building's own outline now belongs to G0010 (it sits in G0010's row, not G0001's), rather than being stretched across both.
 - Verified with shapely: all 10 room polygons valid, zero pairwise overlap above rounding noise, and the union of all rooms covers the building footprint bar a couple of invisible slivers at the footprint's own slightly irregular corners.
