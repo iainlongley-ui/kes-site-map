@@ -51,6 +51,8 @@ function makeInstance(root){
 
   function draw(){
     const d=devicePixelRatio||1,W=V.clientWidth,H=V.clientHeight;V.width=W*d;V.height=H*d;X.setTransform(d,0,0,d,0,0);
+    if(D.ext){const sky=X.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#cfe3f2');sky.addColorStop(1,'#eef1f4');X.fillStyle=sky;X.fillRect(0,0,W,H)}
+    else{X.clearRect(0,0,W,H)}
     const a=elR.value*Math.PI/180,t=elT.value*Math.PI/180,R=D.r?D.r[sel]:null,
       sp=R?Math.max(rspan(R),wh()/sc()*2):D.ext?Math.max(span*1.25,wh()*D.st/sc()*3.2):span,
       k=Math.min(W,H)/sp*(R?.72:1.05)*elZ.value/100,S=sc(),h=wh()/S,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(t),st=Math.sin(t);
@@ -75,7 +77,10 @@ function makeInstance(root){
       const band=(z1,z2,c,line)=>{if(z2-z1<=0)return;face(w[0],w[1],w[2],w[3],z1,z2,c,line,brick&&c==base?[z1,z2]:0)};
       const storeys=D.ext?D.st:1,HH=h0/storeys;
       for(let n=0;n<storeys;n++){const z=n*HH,top=Math.min(h_,z+HH),last=n==storeys-1||top>=h_,sill=z+.9/S,head=z+2.3/S;if(z>=h_)break;
-        if(w[4]==1){band(z,Math.min(top,sill),base,0);band(sill,Math.min(top,head),'#3d86c6',0);band(head,top,base,last)}
+        if(w[4]==1){const trim='#e2dbc7',led=Math.min(.07/S,(sill-z)/3);
+          band(z,Math.min(top,sill-led),base,0);band(Math.min(top,sill-led),Math.min(top,sill),trim,0);
+          band(sill,Math.min(top,head),'#3d86c6',0);
+          band(Math.min(top,head),Math.min(top,head+led),trim,0);band(Math.min(top,head+led),top,base,last)}
         else if(w[4]==2&&n==0){band(z,Math.min(top,2.1/S),'#4a3528',0);band(2.1/S,top,base,last)}
         else band(z,top,base,last)}}
     elHv.textContent=R&&R.ht?'Walls '+(+elH.value*R.ht/2.7).toFixed(1)+' m':D.ext?(+elH.value).toFixed(1)+' m':D.roof?'Roof edge':(+elH.value).toFixed(1)+' m';
