@@ -19,6 +19,7 @@ Still to do: 64 rooms across real, current buildings have no traced outline yet 
 ## Iain's tasks
 - SCC/KES room matching with Pick on plan (about 140 rooms unlinked), after the merge.
 - Scan and upload the clearer grit plan; re-trace grit routes and gates.
+- Check whether "Sectional Concrete Building" (SCC 01130) and "Building 11" (SCC 01132) still exist on site — suspects both are gone, not yet confirmed (3 Dec 2026, see design-notes.md).
 - Confirm T6 stoptap; walk the History Block extension.
 
 ## Design backlog

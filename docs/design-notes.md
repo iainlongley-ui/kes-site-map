@@ -43,7 +43,7 @@ Each SCC building ID can have several rows (phases/extensions). Block numbers be
 - VI Form Mobile / YB (14409): 2007, 439 sqm. Languages Mobile / 5152 (14410): 2009, 166 sqm. Mobile 40-41 / 4041 (15057): 2013, 135 sqm.
 - SEN Building (09491), Kingshill House (10181), Toilet Block (14620): construction year recorded as 0 (not known/not recorded) in the register.
 - Rifle Range (01124, 1959), Swimming Pool (01134, 1970) and five 1970-built unnamed Mobiles (01125-01129, ~108 sqm each): all confirmed demolished — see above, listed here only because they're in the same schedule.
-- Two more rows in the schedule don't match anything on the current map and aren't in the demolished list above either: **"Sectional Concrete Building" (01130, 1960, 18.7 sqm)** and **"Building 11" (01132, 1950, 91.7 sqm)**. Need Iain to confirm whether these still exist (and if so, as what/where) or are also gone.
+- Two more rows in the schedule don't match anything on the current map and aren't on the confirmed-demolished list above: **"Sectional Concrete Building" (01130, 1960, 18.7 sqm)** and **"Building 11" (01132, 1950, 91.7 sqm)**. PENDING, not confirmed either way (3 Dec 2026): Iain suspects both are gone but is going to check. Until he confirms, leave them out of the map (not drawn) but don't add them to the permanently-excluded list — follow up with him.
 - New Chem Block (16150) doesn't appear in this particular schedule at all, despite being on the current map — register gap, not a map problem.
 
 ## Room code rule
