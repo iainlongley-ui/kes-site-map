@@ -1,5 +1,8 @@
 # Changelog
 
+## v45 (3 Dec 2026)
+- Wall height used to scale down for small rooms (capped to 40% of the room's shortest side), so a tiny WC got a short wall next to a classroom's full-height one - Iain: "make all the walls the same height so there are no shadows." Every room now extrudes to the same fixed height (site-wide, not just one building).
+
 ## v44 (3 Dec 2026)
 - v43 only fixed G0001 and left the other 7 interior rooms as the original jagged, spiky traces - Iain, fairly: "is that how you think buildings work? what are the islands of green slop? look at the original and just give me that." He was right, it wasn't just G0001 - every small room in Rooms 51-52 had the same corrupted zig-zag geometry under the surface, it just hadn't been this visible until the building was viewed as a whole.
 - Redrawn the whole interior from scratch as plain rectangles, measured directly off Iain's floor plan photo (wall positions read pixel-by-pixel, not estimated) and placed on a proper grid within the building's own true shape: two equal classrooms (G0008/G0004) either end, WC/store/resources rooms in a clean 2x2-ish grid in the middle, corridor (G0001) and entrance porch filling what's left. Flat, simple, rectangular - matches Iain's steer: draw the 2D footprint flat and connected first, add perspective/walls on top of that, don't hand-sculpt each room's geometry.
