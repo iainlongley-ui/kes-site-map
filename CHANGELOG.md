@@ -1,5 +1,9 @@
 # Changelog
 
+## v41 (3 Dec 2026)
+- Fixed Rooms 51-52 (SCC building 14410, MFL Mobile) - confirmed with Iain this is the current building, just badly traced. From his photo of the real floor plan: the shape that was wrongly keyed "G0004" was actually the WC cubicle G0003 (now renamed), and the real G0004 (the second classroom, matching G0008 at the other end) was missing from the map entirely - the building's own outline was traced short, stopping right after the WC/store/resources cluster, so the second classroom's footprint was never there to draw into. Added G0004 as a plain rectangle the same size as G0008, and extended the building outline south to hold it.
+- This is a best-effort reconstruction from a photo, not a precision re-trace from the original CAD/PDF plan - worth a look next time Iain's on the map to confirm the extended outline and G0004's exact edges look right, especially against whatever sits just south of it on the site.
+
 ## v40 (3 Dec 2026)
 - Added "Unlink" to any already-matched SCC room in the building panel, so a mismatch (Iain: "accidentally marked a toilet as an entry corridor") can be undone - clears that Room's SCC link without deleting the KES room itself, so it goes back to "Create KES room" / can be matched to the right one. Looks the Room up by building + SCC code rather than by name, since a merge can leave several Rooms sharing a name.
 - New `unlink-room` bridge message (`docs/app-bridge.md`), same admin-only model as the others.
