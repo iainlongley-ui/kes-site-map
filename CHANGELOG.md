@@ -1,5 +1,9 @@
 # Changelog
 
+## v28 (3 Dec 2026)
+- Redrawn from the real SCC vector drawings: HB, JH, YB, NC, PV, GZ, KH, GA, SP, BA, DT, 4243, 4041, 5152, BY (15 buildings, on top of QB from v27 — all 16 buildings that had both an existing hand-trace and a matching SCC sheet). Rooms are far more complete and accurate; biggest gains are Bader Hall (56 rooms -> 87) and Johnson Hall (40 -> 57).
+- Confirmed with Iain: Rifle Range (SCC 01124), Swimming Pool (SCC 01134) and five unnamed Mobile sheets (SCC 01125-01129) no longer exist on site. These are never drawn and never counted as missing — see design-notes.md.
+
 ## v27 (3 Dec 2026)
 - Q Block (QB): first building redrawn from the real SCC vector drawing. 38 rooms now traced accurately (was 27 rough hand-traced ones), fitted onto the existing site plan by matching 27 shared room centroids between the old and new shapes (mean fit error ~4.5px on a ~190px-tall building, i.e. well under 3%). Same technique will be used to redraw the rest of the buildings.
 - Checked every extracted sheet against its titles: 76 of 583 SCC rooms across the site still have no traced outline (mostly Bader Hall upper floors, Johnson Hall, the Leisure Centre and a few mobiles) — tracked for the next pass, not yet actioned.

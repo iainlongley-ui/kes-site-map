@@ -17,6 +17,7 @@
 - Title-deed outline sets where each building sits. Where an SCC floor plan has been traced, the SCC drawing replaces the title-deed shape, rigidly (no stretching).
 - A building's outline = union of ALL its floors, with voids / stairwells / gaps filled so it is one complete footprint (never separate blocks per level).
 - Only current buildings are drawn. Decommissioned rooms (e.g. garage store G0004, demolished 2022) are hidden completely.
+- Some of the 19 SCC drawing sheets are for buildings that no longer exist on site at all — confirmed by Iain (3 Dec 2026): Rifle Range (SCC 01124), Swimming Pool (SCC 01134), and five unnamed "Mobile" sheets (SCC 01125-01129). None of these are drawn, matched, or added as new buildings, and their rooms are excluded from any "still missing" count — they're demolished, not unmatched. The only mobiles that exist are Rooms 40-41/42-43/51-52 on the Bader site.
 
 ## Building facts (confirmed by Iain)
 - Bailey = Music Block (SCC 14408), the curved crescent; the only music rooms on site.
