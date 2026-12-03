@@ -1,5 +1,8 @@
 # Changelog
 
+## v33 (3 Dec 2026)
+- Stairs now render with a tread-line pattern instead of a flat fill, in detailed room view. Identified from the existing SCC room schedule (`d:"Stairs"` in the room data we already have - no new extraction needed), found 5 scheduled stairs sitewide (HB x3, KH x1, SP x1); only those with a traced polygon currently draw (HB G0010 has no outline yet, tracked in the existing backlog). Also confirmed along the way: 103 SCC rooms are scheduled `d:"Circ"` (corridors/circulation) - this is the data the 3D-rooms-vs-flat-corridors work (next) will key off.
+
 ## v32 (3 Dec 2026)
 - Detailed floor/room view now hides the coloured building material wash (`#allrooms`) so only the room shapes themselves show (Iain: "when the detailed view is selected i want the drawn footprint to diappear and for JUST THE ROOMS to be shown").
 - Rooms are drawn with a small individual gap between them instead of edge-to-edge: each room polygon is scaled in toward its own centroid by a small amount (capped so tiny rooms don't over-shrink), not the whole floor shrunk as one group (Iain: "slightly separate and intentionally gapped... gap each room individually"). This is a display-only change in `buildRooms()` - the underlying `D.roompolys` data from v31 (closed wall-thickness gaps) is untouched.
