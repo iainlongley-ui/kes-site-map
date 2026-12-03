@@ -87,7 +87,7 @@ body.embed #hint,body.embed #unp{display:none}body.embed #zgate,body.embed #zext
 .rm{fill:rgba(22,41,77,.18);stroke:#fff;stroke-width:.9px;vector-effect:non-scaling-stroke;cursor:pointer;opacity:0;transition:opacity .3s,fill .15s}
 .rm.stair{fill:url(#stairs)}
 .wall{fill:rgba(22,41,77,.4);stroke:none;cursor:pointer}.wall.offf{opacity:0!important;pointer-events:none}
-.door{stroke:#5c3b1e;stroke-width:1.6px;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}.doorhinge{fill:#5c3b1e;pointer-events:none}.door.offf,.doorhinge.offf{opacity:0!important}
+.doorleaf{fill:#b9803f;stroke:#6b451f;stroke-width:.4px;pointer-events:none}.doorpost{fill:#5c3b1e;pointer-events:none}.doorleaf.offf,.doorpost.offf{opacity:0!important}
 .void{fill:#9aa0a8;fill-opacity:.55;stroke:#7d838c;stroke-width:.6px;vector-effect:non-scaling-stroke;cursor:default}.void:hover{fill-opacity:.7}.notdrawn{fill:#f2b705;fill-opacity:.3;stroke:#c99a04;stroke-width:.6px;vector-effect:non-scaling-stroke;cursor:default}.notdrawn:hover{fill-opacity:.45}.rm.offf{opacity:0!important;pointer-events:none}.ar.offf{opacity:.1}.rm.flrin{animation:flrin .7s ease-out}@keyframes flrin{from{opacity:.15;fill:rgba(242,183,5,.55)}to{opacity:1}}.rm.show{opacity:1}.rm:hover{fill:rgba(242,183,5,.45)}.rm.act{fill:rgba(242,183,5,.85);stroke:#16294d;stroke-width:1.8px;opacity:1}
 body.hasrooms .bld.sel{fill:rgba(242,183,5,.06);stroke-width:1.6px}body.hasrooms .tag.on{opacity:0}
 .rmt{pointer-events:none;font-family:Oswald;font-weight:600;font-size:15px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#16294d;stroke-width:3px;opacity:0}
@@ -280,8 +280,10 @@ function buildRooms(g){gR.innerHTML='';gN.innerHTML='';gRT.innerHTML='';gW.inner
     e.addEventListener('click',ev=>{ev.stopPropagation();roomClick(c)});gR.appendChild(e)}drawDoors(g);markDet()}
 function drawDoors(g){gD.innerHTML='';const byFl=(D.doors||{})[g];if(!byFl)return;
   for(const [fl,list] of Object.entries(byFl))for(const d of list){
-    const ln=document.createElementNS(NS,'line');ln.setAttribute('x1',d.h[0]);ln.setAttribute('y1',d.h[1]);ln.setAttribute('x2',d.l[0]);ln.setAttribute('y2',d.l[1]);ln.setAttribute('class','door');ln.dataset.fl=fl;gD.appendChild(ln);
-    const hp=document.createElementNS(NS,'circle');hp.setAttribute('cx',d.h[0]);hp.setAttribute('cy',d.h[1]);hp.setAttribute('r',1.1);hp.setAttribute('class','doorhinge');hp.dataset.fl=fl;gD.appendChild(hp)}}
+    const leg=Math.hypot(d.l[0]-d.h[0],d.l[1]-d.h[1]),h=Math.min(WALLH,leg*0.9);
+    const hb=d.h,lb=d.l,ht=[d.h[0],d.h[1]-h],lt=[d.l[0],d.l[1]-h];
+    const leaf=document.createElementNS(NS,'polygon');leaf.setAttribute('points',ptsStr([hb,lb,lt,ht]));leaf.setAttribute('class','doorleaf');leaf.dataset.fl=fl;gD.appendChild(leaf);
+    const post=document.createElementNS(NS,'polygon');post.setAttribute('points',ptsStr([[hb[0]-0.5,hb[1]],[hb[0]+0.5,hb[1]],[ht[0]+0.5,ht[1]],[ht[0]-0.5,ht[1]]]));post.setAttribute('class','doorpost');post.dataset.fl=fl;gD.appendChild(post)}}
 function roomClick(c){if(pick_){LINKS[cur+'|'+pick_]=c;saveLinks();appLink(cur,pick_,c);const k=pick_;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';locate(c);lists();return}locate(c)}
 function locate(c){const rp=(D.roompolys||{})[cur];if(!rp||!rp[c])return;actRoom=c;
   document.querySelectorAll('.rm').forEach(e=>{const a=e.dataset.c===c;e.classList.toggle('act',a);if(a)gR.appendChild(e)});
