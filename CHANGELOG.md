@@ -1,6 +1,7 @@
 # Changelog
 
 ## v24 (3 Dec 2026)
+- Layers/meters key hidden once a building is selected (elevation, floor and room views); still shown on the whole-site view.
 - Fix: the building header (including the Edit building info form) scrolls, so the bottom of the form is reachable.
 
 ## v23 (3 Dec 2026)
