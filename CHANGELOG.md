@@ -1,5 +1,10 @@
 # Changelog
 
+## v46 (3 Dec 2026)
+- v44's rectangle grid still had rooms that didn't share edges: a thin uncovered gap between G0009 and G0010, and G0001 drawn wide enough to overlap G0009 and G0004 - Iain, after a flat/no-gap test render: "none of the rooms touch, apart from where they overlap." Re-read the floor plan photo properly this time (it has no corridor strip in the G0007/G0009/G0010 row at all - those three just sit side by side) and rebuilt G0009, G0010, G0006, G0001, G0002 and G0003 so every boundary matches its neighbour exactly: G0009 now runs straight through to meet G0010, G0001 is a plain small rectangle holding just the corridor, and G0002/G0003 (the two WCs) split the remaining strip next to it. The small entrance-porch notch in the building's own outline now belongs to G0010 (it sits in G0010's row, not G0001's), rather than being stretched across both.
+- Verified with shapely: all 10 room polygons valid, zero pairwise overlap above rounding noise, and the union of all rooms covers the building footprint bar a couple of invisible slivers at the footprint's own slightly irregular corners.
+- Standing method for redrawing any building's rooms written up in `docs/design-notes.md` ("standing method for redrawing any building's rooms"): trace real wall positions from the best available source, build the flat 2D footprint as simple rectangles sharing exact edges, verify computationally before moving on, add perspective/walls last - not just for 51/52.
+
 ## v45 (3 Dec 2026)
 - Wall height used to scale down for small rooms (capped to 40% of the room's shortest side), so a tiny WC got a short wall next to a classroom's full-height one - Iain: "make all the walls the same height so there are no shadows." Every room now extrudes to the same fixed height (site-wide, not just one building).
 
