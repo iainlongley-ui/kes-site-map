@@ -187,6 +187,22 @@ body.flatview #facl,body.flatview #flb,body.flatview #zcmp{display:none!importan
 body.picking #panel{width:470px;max-width:50vw}body.picking #stack,body.picking #pb h2:first-of-type,body.picking #pb .note{display:none}body.picking .row.pk{background:#fff6d6;outline:2px solid #f2b705;border-radius:6px}body.picking #pb{padding-top:8px}
 body.picking #lyr{display:none!important}body.picking .pickbar{top:auto;bottom:10px;max-width:calc(100% - 24px);width:max-content;padding:7px 14px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px #0004}
 body.appro #bedb{display:none}.ou{padding:5px 0;border-bottom:1px solid #edf1f5;font-size:13px}.ou small{display:block;color:var(--mut)}.oa button{font:600 11px Archivo;margin:3px 6px 0 0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:2px 9px;cursor:pointer}
+#k3d{display:none;position:fixed;inset:0;z-index:60;background:#0d1626}#k3d.k3d-open{display:block}
+.k3d-wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column}
+.k3d-canvas{flex:1;width:100%;touch-action:none;background:#eef2f6}
+.k3d-topbar{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:2}
+.k3d-topbar select.k3d-floor{font:600 13px Archivo;border:1px solid #c9d2e0;border-radius:10px;padding:7px 10px;background:#fff;color:#16294d}
+.k3d-topbar .k3d-close{margin-left:auto}
+.k3d-title{position:absolute;left:12px;top:56px;font:700 14px Archivo;color:#fff;text-shadow:0 1px 3px #000a;z-index:2}
+.k3d-info{position:absolute;left:12px;top:78px;max-width:min(420px,60%);font:500 12px Archivo;color:#dce4f0;text-shadow:0 1px 3px #000a;z-index:2}
+.k3d-controls{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:12px;padding:10px 14px;box-shadow:0 2px 14px #0005;font:500 12px Archivo;color:#16294d;z-index:2}
+.k3d-controls label{display:inline-flex;align-items:center;gap:6px;margin-right:14px}
+.k3d-controls input[type=range]{vertical-align:middle}
+.k3d-btnrow{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.k3d-btn{font:600 12px Archivo;border:1px solid #c9d2e0;background:#fff;color:#16294d;border-radius:16px;padding:5px 11px;cursor:pointer}
+.k3d-btn:hover{background:#eef2f8}
+.k3d-btn.k3d-flat{background:#16294d;color:#fff;border-color:#16294d}
+.k3d-btn.k3d-close{background:#16294d;color:#fff;border-color:#16294d}
 </style></head>
 <body><div id="phead"><span id="ptitle">KES SITE PLAN</span><small id="pdate"></small></div><div id="app">
 <div id="stageWrap"><div class="zc"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Whole site">⌂</button><button id="zprt" aria-label="Print">⎙</button><button id="zext" aria-label="Place History Block floors" title="Place History Block floors">▦</button><button id="zgate" aria-label="Edit gates and crossings" title="Edit gates and crossings">⛩</button></div><div class="pm" id="pm"><button data-m="site">Print site map (A3)</button><button data-m="bld">Print this building (A4)</button></div><div id="stage">
@@ -200,7 +216,7 @@ body.appro #bedb{display:none}.ou{padding:5px 0;border-bottom:1px solid #edf1f5;
 <div id="flc"></div><div id="svinfo"></div><div id="sbar"><span id="sname">Drag a marker to move it</span><button id="sreset">Reset all</button><button id="sdone" class="dn">Done</button></div><div id="hint"><b>KES SITE PLAN</b><br>Tap a building to swoop in. Drag to pan, pinch or scroll to zoom. <span style="color:var(--mut)">Prototype</span></div>
 <div class="pickbar" id="pickbar"></div><div id="ebar"><span id="ename">History Block (all 3 floors move together): drag to move · drag the dot to turn / resize</span><button data-f="Ground" class="on">Ground</button><button data-f="First">First</button><button data-f="Second">Second</button><button id="eop">Faint</button><button id="ereset">Reset</button><button id="edone" class="dn">Done</button></div><div id="gbar"><span id="gname">Drag to move · drag the dot to turn / resize</span><button id="gadd1">+ Gate</button><button id="gadd2">+ Crossing</button><button id="gdel">Delete</button><button class="dn" id="gdone">Done</button></div><button id="back">← Back to site</button>
 <div id="unp"></div></div>
-<aside id="panel"><div id="ph"></div><div id="pb"></div></aside></div><div id="pkey"><div><b>GAS METERS</b><span>G1 Johnson Hall visitors' gate (A51)</span><span>G2 H Block / S Block, between LRC and H Block</span><span>G3 Sports Pavilion</span><span>G4 Gazebo House</span><span>G5 King's Hill Rd / A51 corner (hedge)</span></div>
+<aside id="panel"><div id="ph"></div><div id="pb"></div></aside></div><div id="k3d"></div><div id="pkey"><div><b>GAS METERS</b><span>G1 Johnson Hall visitors' gate (A51)</span><span>G2 H Block / S Block, between LRC and H Block</span><span>G3 Sports Pavilion</span><span>G4 Gazebo House</span><span>G5 King's Hill Rd / A51 corner (hedge)</span></div>
 <div><b>WATER METERS</b><span>W1 Johnson Hall visitors' gate (A51)</span><span>W2 Sports Pavilion, King's Hill Rd</span><span>W3 King's Hill Rd, Gazebo House / Leisure Centre</span><span>W4 King's Hill Rd, west end of Bader Hall</span></div>
 <div><b>WATER STOPTAPS (cold water service mains)</b><span>T1 Johnson, main drive</span><span>T2 H Block, F+E tank and domestic boiler house</span><span>T3 Q Block footpath</span><span>T4 Bader Hall, domestic F+E heating above stage</span><span>T5 D&amp;T (Bader CDT) kitchen pool, grass verge</span><span>T6 Music Block / Bailey House (Borrowcop Lane)</span></div>
 <p>Meter and stoptap positions are approximate, taken from older site plans; confirm on the ground before relying on them.</p></div><div id="pfoot">King Edward VI School, Lichfield. Base: HM Land Registry title plans SF623107 / SF531797 (general boundaries). Buildings drawn from SCC floor plans. Representative, not to scale; do not rely on for measurement.</div>
@@ -253,7 +269,8 @@ function pick(g){cur=g;curFloor=null;document.querySelectorAll('.bld').forEach(e
   document.body.classList.add('sel');
   document.querySelectorAll('.tag').forEach(e=>e.classList.toggle('on',e.dataset.g===g));
   document.getElementById('back').style.display='block';document.getElementById('hint').style.display='none';
-  flyTo(fitBox(bbox(g),2.6),1500,true);actRoom=null;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';gRT.innerHTML='';buildRooms(g);render()}
+  flyTo(fitBox(bbox(g),2.6),1500,true);actRoom=null;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';gRT.innerHTML='';buildRooms(g);render();
+  if(window.HAS3D&&HAS3D.has(g))open3D(g)}
 function home(){document.body.classList.remove('sel');document.body.classList.remove('hasrooms');gR.innerHTML='';gN.innerHTML='';gRT.innerHTML='';actRoom=null;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';cur=null;curFloor=null;document.querySelectorAll('.bld.sel').forEach(e=>e.classList.remove('sel'));
   document.querySelectorAll('.tag.on').forEach(e=>e.classList.remove('on'));
   document.getElementById('back').style.display='none';document.getElementById('hint').style.display='';
@@ -436,13 +453,14 @@ function applyFloor(an){drawNA();const v=D.groups[cur];document.querySelectorAll
       if(ba&&(bb[2]-bb[0])*(bb[3]-bb[1])<0.2*(ba[2]-ba[0])*(ba[3]-ba[1]))bb=ba}
     if(bb)flyTo(fitBox(bb,curFloor?1.9:2.6),650,false)}}
 function renderBuilding(){const v=D.groups[cur];
-  ph.innerHTML='<h1><span class="chip">'+esc(v.code)+'</span>'+esc(v.name)+'</h1>'+(akaOf(cur).length?'<div class="aka"><b>Also known as:</b> '+akaOf(cur).map(esc).join(' · ')+'</div>':'')+'<div class="sub">'+[v.scc?'SCC building '+v.scc:'No SCC number yet',v.note].filter(Boolean).map(esc).join(' · ')+'</div>'+(()=>{const b=BI[cur]||{};const x=[b.built&&'Built '+b.built,b.mat,b.contact&&'Contact: '+b.contact].filter(Boolean);return (x.length?'<div class="sub">'+x.map(esc).join(' · ')+'</div>':'')})()+appBldInfo(cur)+'<button class="bt" id="bedb" style="margin:6px 0 0">\u270e Edit building info</button><div id="bedit"></div><input id="q" placeholder="Search rooms or SCC numbers…">';
+  ph.innerHTML='<h1><span class="chip">'+esc(v.code)+'</span>'+esc(v.name)+'</h1>'+(akaOf(cur).length?'<div class="aka"><b>Also known as:</b> '+akaOf(cur).map(esc).join(' · ')+'</div>':'')+'<div class="sub">'+[v.scc?'SCC building '+v.scc:'No SCC number yet',v.note].filter(Boolean).map(esc).join(' · ')+'</div>'+(()=>{const b=BI[cur]||{};const x=[b.built&&'Built '+b.built,b.mat,b.contact&&'Contact: '+b.contact].filter(Boolean);return (x.length?'<div class="sub">'+x.map(esc).join(' · ')+'</div>':'')})()+appBldInfo(cur)+(HAS3D.has(cur)?'<button class="bt" id="b3d" style="margin:6px 6px 0 0">🔄 3D view</button>':'')+'<button class="bt" id="bedb" style="margin:6px 0 0">\u270e Edit building info</button><div id="bedit"></div><input id="q" placeholder="Search rooms or SCC numbers…">';
   let h='';
   if(v.floors.length>1){h+='<h2>Floors</h2><div id="stack" style="height:'+(150+v.floors.length*50)+'px"><div id="tilt">'+v.floors.map((f,i)=>slab(f,i,v)).join('')+'</div></div><div class="tabs"><button data-f="" class="'+(curFloor?'':'on')+'">All floors</button>'+v.floors.map(f=>'<button data-f="'+f+'" class="'+(curFloor===f?'on':'')+'">'+f+'</button>').join('')+'</div>'}
   h+='<div id="lists"></div>';pb.innerHTML='<div id="rdet"></div>'+h;
   pb.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{curFloor=b.dataset.f||null;renderBuilding();keepQ();applyFloor(true)});
   pb.querySelectorAll('.slab').forEach(s=>s.onclick=()=>{curFloor=curFloor===s.dataset.f?null:s.dataset.f;renderBuilding();keepQ();applyFloor(true)});
   document.getElementById('bedb').onclick=editBI;
+  if(document.getElementById('b3d'))document.getElementById('b3d').onclick=()=>open3D(cur);
   const q=document.getElementById('q');q.oninput=()=>{query=q.value.toLowerCase();lists()};lists();renderDet()}
 function keepQ(){const q=document.getElementById('q');if(q&&query){q.value=query;lists()}}
 let mergeSel=new Set(),mergeBG=null;
@@ -1023,5 +1041,23 @@ renderHome();
  fullBox=function(){return fitBox(homeBox(),(window.__tilt||0)>1?(Math.abs(HD)>45?0.8:1.12):1)};
  sync(0);setVB(fullBox());
 })();
+</script>
+<script src="3d-engine.js"></script>
+<script>
+window.HAS3D=new Set(['BA','DT','QB','GA','JH','HB','KH','5152','SP','4243','BY','4041','GZ','NC','PV','YB']);
+let __k3dPendingRoom=null;
+function open3D(g){const root=document.getElementById('k3d');
+  KES3D.open(root,g,'3d/'+g+'.json',{
+    onFloor:(ourFloor,goFlat)=>{
+      if(!goFlat)return;
+      KES3D.close(root);
+      if(window.__leaveRoom)window.__leaveRoom();
+      curFloor=(curFloor===ourFloor)?null:ourFloor;renderBuilding();keepQ();applyFloor(true);if(window.paint)paint();
+      if(__k3dPendingRoom){const c=__k3dPendingRoom;__k3dPendingRoom=null;if((D.roompolys[g]||{})[c])setTimeout(()=>locate(c),50)}
+    },
+    onRoom:(code)=>{__k3dPendingRoom=code}
+  }).catch(err=>{console.error(err);KES3D.close(root);alert('3D model not available for this building yet.')});
+}
+function close3D(){KES3D.close(document.getElementById('k3d'))}
 </script>
 </body></html>
