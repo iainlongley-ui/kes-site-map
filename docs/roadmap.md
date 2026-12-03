@@ -1,5 +1,8 @@
 # Roadmap / open items (3 Dec 2026)
 
+## Room geometry from the SCC vector drawings (started 3 Dec 2026)
+The SCC floor plans (PDF, vector) are the intended source for the floor/building/room layers. `tools/extract_rooms.py` reads wall lines and room-code labels (including labels outside rooms with leader lines and arrowheads), grows each room from its label, closing doorway gaps, and groups rooms into drawings by title and floor letter. First results: clean on small buildings (SEN ground, D&T ground, Bader mobiles, garages, toilet block); 75-95 percent on larger sheets; Johnson/Annexe/Bader multi-drawing sheets still mis-group some rooms. Still to do: tighten grouping, report every missing code against the SCC list, register each drawing onto the map (fit to already-placed rooms/outlines), write into index.html data, then retire the old traced polygons. Drawings themselves are not stored in this repository.
+
 ## Next
 1. Decide hosting: public repo + GitHub Pages (map loaded by URL) or private repo + upload to app media library. Point `MAP_URL` in SitePlan.jsx at the result; verify in preview; checkpoint; deploy only on Iain's yes.
 2. Asbestos: restricted view for Iain, Mick Packwood, Stephen Howes only. Jane (admin) can currently read AsbestosItem, so a per-user "asbestos access" flag is needed. Server-enforced, never in the map file.
