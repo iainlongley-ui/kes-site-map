@@ -21,7 +21,7 @@ body:not(.sel):not(.zin) .tag{opacity:1;font-size:30px;stroke-width:8}
 #bbk{position:absolute;left:148px;top:14px;display:none;background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:20px;padding:8px 16px;font:600 13px Archivo;cursor:pointer;box-shadow:0 2px 10px #0003;z-index:5}
 body.sel.hasfc #bbk,body.sel.roomview #bbk{display:block}
 #elev{display:none}body.elev #elev{display:block}
-body.elev #foot,body.elev #allrooms,body.elev #noacc,body.elev #polys,body.elev #rooms,body.elev #rtags,body.elev #flb,body.elev #facl{display:none!important}
+body.elev #foot,body.elev #allrooms,body.elev #noacc,body.elev #polys,body.elev #rwalls,body.elev #rooms,body.elev #rtags,body.elev #flb,body.elev #facl{display:none!important}
 body.hasrooms #allrooms{display:none}
 #elev .ef{stroke:#2b2b2b;stroke-width:.9px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
 #elev .eg:hover .ef{filter:brightness(1.12)}
@@ -86,6 +86,7 @@ body.embed #hint,body.embed #unp{display:none}body.embed #zgate,body.embed #zext
 }
 .rm{fill:rgba(22,41,77,.18);stroke:#fff;stroke-width:.9px;vector-effect:non-scaling-stroke;cursor:pointer;opacity:0;transition:opacity .3s,fill .15s}
 .rm.stair{fill:url(#stairs)}
+.wall{fill:rgba(22,41,77,.4);stroke:none;cursor:pointer}.wall.offf{opacity:0!important;pointer-events:none}
 .void{fill:#9aa0a8;fill-opacity:.55;stroke:#7d838c;stroke-width:.6px;vector-effect:non-scaling-stroke;cursor:default}.void:hover{fill-opacity:.7}.notdrawn{fill:#f2b705;fill-opacity:.3;stroke:#c99a04;stroke-width:.6px;vector-effect:non-scaling-stroke;cursor:default}.notdrawn:hover{fill-opacity:.45}.rm.offf{opacity:0!important;pointer-events:none}.ar.offf{opacity:.1}.rm.flrin{animation:flrin .7s ease-out}@keyframes flrin{from{opacity:.15;fill:rgba(242,183,5,.55)}to{opacity:1}}.rm.show{opacity:1}.rm:hover{fill:rgba(242,183,5,.45)}.rm.act{fill:rgba(242,183,5,.85);stroke:#16294d;stroke-width:1.8px;opacity:1}
 body.hasrooms .bld.sel{fill:rgba(242,183,5,.06);stroke-width:1.6px}body.hasrooms .tag.on{opacity:0}
 .rmt{pointer-events:none;font-family:Oswald;font-weight:600;font-size:15px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#16294d;stroke-width:3px;opacity:0}
@@ -184,7 +185,7 @@ body.appro #bedb{display:none}.ou{padding:5px 0;border-bottom:1px solid #edf1f5;
 </style></head>
 <body><div id="phead"><span id="ptitle">KES SITE PLAN</span><small id="pdate"></small></div><div id="app">
 <div id="stageWrap"><div class="zc"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Whole site">⌂</button><button id="zprt" aria-label="Print">⎙</button><button id="zext" aria-label="Place History Block floors" title="Place History Block floors">▦</button><button id="zgate" aria-label="Edit gates and crossings" title="Edit gates and crossings">⛩</button></div><div class="pm" id="pm"><button data-m="site">Print site map (A3)</button><button data-m="bld">Print this building (A4)</button></div><div id="stage">
-<svg id="map" viewBox="0 0 3400 2660" preserveAspectRatio="xMidYMid slice"><image href="plan.jpg" x="0" y="0" width="3400" height="2660"/><g id="pathsl"></g><g id="gatesl" transform="matrix(1.5 0 0 1.5 -5.5 769)"></g><g id="facl"></g><g id="foot"></g><defs><pattern id="scrub" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#5f8240"/><circle cx="3" cy="3" r="2.6" fill="#86a65a"/><circle cx="10" cy="5" r="2.2" fill="#5a7b3d"/><circle cx="6" cy="10" r="2.8" fill="#7d9c55"/><circle cx="12" cy="12" r="1.9" fill="#4f7035"/><circle cx="8.2" cy="2" r="1.5" fill="#a874a6"/><circle cx="2" cy="8.5" r="1.5" fill="#b98cb6"/><circle cx="11.4" cy="8.6" r="1" fill="#a06a9e"/><circle cx="4.6" cy="12.6" r="1" fill="#b58bb3"/></pattern><pattern id="brk" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="#a4503a"/><path d="M0 0H6M0 2H6" stroke="#dccab0" stroke-width=".55"/><path d="M3 0V2M0 2V4M6 2V4" stroke="#dccab0" stroke-width=".5"/></pattern><pattern id="bsmt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#16294d" stroke-opacity=".55" stroke-width="1.6"/></pattern><pattern id="stairs" width="4.2" height="4.2" patternUnits="userSpaceOnUse"><rect width="4.2" height="4.2" fill="#cfd5dc"/><line x1="0" y1="0" x2="4.2" y2="0" stroke="#4d5a6b" stroke-width="1"/></pattern></defs><g id="allrooms"></g><g id="polys"></g><g id="noacc"></g><g id="rooms"></g><g id="extl"></g><g id="rtags"></g><g id="tags"></g><g id="svcl"></g></svg></div>
+<svg id="map" viewBox="0 0 3400 2660" preserveAspectRatio="xMidYMid slice"><image href="plan.jpg" x="0" y="0" width="3400" height="2660"/><g id="pathsl"></g><g id="gatesl" transform="matrix(1.5 0 0 1.5 -5.5 769)"></g><g id="facl"></g><g id="foot"></g><defs><pattern id="scrub" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#5f8240"/><circle cx="3" cy="3" r="2.6" fill="#86a65a"/><circle cx="10" cy="5" r="2.2" fill="#5a7b3d"/><circle cx="6" cy="10" r="2.8" fill="#7d9c55"/><circle cx="12" cy="12" r="1.9" fill="#4f7035"/><circle cx="8.2" cy="2" r="1.5" fill="#a874a6"/><circle cx="2" cy="8.5" r="1.5" fill="#b98cb6"/><circle cx="11.4" cy="8.6" r="1" fill="#a06a9e"/><circle cx="4.6" cy="12.6" r="1" fill="#b58bb3"/></pattern><pattern id="brk" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="#a4503a"/><path d="M0 0H6M0 2H6" stroke="#dccab0" stroke-width=".55"/><path d="M3 0V2M0 2V4M6 2V4" stroke="#dccab0" stroke-width=".5"/></pattern><pattern id="bsmt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#16294d" stroke-opacity=".55" stroke-width="1.6"/></pattern><pattern id="stairs" width="4.2" height="4.2" patternUnits="userSpaceOnUse"><rect width="4.2" height="4.2" fill="#cfd5dc"/><line x1="0" y1="0" x2="4.2" y2="0" stroke="#4d5a6b" stroke-width="1"/></pattern></defs><g id="allrooms"></g><g id="polys"></g><g id="noacc"></g><g id="rwalls"></g><g id="rooms"></g><g id="extl"></g><g id="rtags"></g><g id="tags"></g><g id="svcl"></g></svg></div>
 <div id="lyr"><div class="lh">LAYERS</div>
 <label><input type="checkbox" id="lObl" checked> Oblique view</label><label><input type="checkbox" id="lIso" checked> Isolate building</label><label><input type="checkbox" id="lFac" checked> Building facades</label>
 <label><input type="checkbox" id="lG" checked><svg width="16" height="16" viewBox="-9 -9 18 18"><rect x="-7" y="-7" width="14" height="14" rx="3" fill="#F2B705" stroke="#16294d" stroke-width="1.8"/></svg> Gas meters</label>
@@ -254,7 +255,7 @@ function home(){document.body.classList.remove('sel');document.body.classList.re
   flyTo(fullBox(),1200,true);render()}
 document.getElementById('back').onclick=home;
 // rooms
-const gN=document.getElementById('noacc');const gR=document.getElementById('rooms'),gRT=document.getElementById('rtags');let actRoom=null,pick_=null;
+const gN=document.getElementById('noacc');const gR=document.getElementById('rooms'),gRT=document.getElementById('rtags'),gW=document.getElementById('rwalls');let actRoom=null,pick_=null;
 let LINKS={};try{LINKS=JSON.parse(localStorage.getItem('kesLinks')||'{}')}catch(e){}
 function saveLinks(){try{localStorage.setItem('kesLinks',JSON.stringify(LINKS))}catch(e){}}
 function rbox(p){let a=[1e9,1e9,-1e9,-1e9];for(const [x,y] of p){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}return a}
@@ -264,9 +265,17 @@ function rbox(p){let a=[1e9,1e9,-1e9,-1e9];for(const [x,y] of p){a[0]=Math.min(a
 const RGAP=0.55;function insetRoom(p,gap){if(p.length<3)return p;let cx=0,cy=0;for(const [x,y] of p){cx+=x;cy+=y}cx/=p.length;cy/=p.length;
   const b=rbox(p),half=Math.min(b[2]-b[0],b[3]-b[1])/2;if(!half)return p;const s=Math.max(0.78,1-gap/half);
   return p.map(([x,y])=>[cx+(x-cx)*s,cy+(y-cy)*s])}
-function buildRooms(g){gR.innerHTML='';gN.innerHTML='';gRT.innerHTML='';const rp=(D.roompolys||{})[g];document.body.classList.toggle('hasrooms',!!rp);if(!rp)return;
+const WALLH=6;function wallHeight(p){const b=rbox(p);return Math.min(WALLH,Math.min(b[2]-b[0],b[3]-b[1])*0.4)}
+function buildRooms(g){gR.innerHTML='';gN.innerHTML='';gRT.innerHTML='';gW.innerHTML='';const rp=(D.roompolys||{})[g];document.body.classList.toggle('hasrooms',!!rp);if(!rp)return;
   const dm={};((D.groups[g]||{}).rooms||[]).forEach(r=>{dm[r.c]=(r.d||'').trim()});
-  const pa=p=>{const b=rbox(p);return (b[2]-b[0])*(b[3]-b[1])};for(const [c,p] of Object.entries(rp).sort((a,b)=>pa(b[1])-pa(a[1]))){const e=document.createElementNS(NS,'polygon');e.setAttribute('points',ptsStr(insetRoom(p,RGAP)));e.setAttribute('class','rm show'+(dm[c]==='Stairs'?' stair':'')+(((D.outside||{})[g]||[]).includes(c)?' offf':''));e.dataset.c=c;
+  const pa=p=>{const b=rbox(p);return (b[2]-b[0])*(b[3]-b[1])};for(const [c,p] of Object.entries(rp).sort((a,b)=>pa(b[1])-pa(a[1]))){
+    const desc=dm[c]||'',isStair=desc==='Stairs',isCirc=/circ/i.test(desc),off=((D.outside||{})[g]||[]).includes(c);
+    const base=insetRoom(p,RGAP);let top=base;
+    if(!isStair&&!isCirc){const h=wallHeight(base);top=base.map(([x,y])=>[x,y-h]);
+      for(let i=0;i<base.length;i++){const a=base[i],bq=base[(i+1)%base.length],at=top[i],bt=top[(i+1)%base.length];
+        const w=document.createElementNS(NS,'polygon');w.setAttribute('points',ptsStr([a,bq,bt,at]));w.setAttribute('class','wall'+(off?' offf':''));w.dataset.c=c;
+        w.addEventListener('click',ev=>{ev.stopPropagation();roomClick(c)});gW.appendChild(w)}}
+    const e=document.createElementNS(NS,'polygon');e.setAttribute('points',ptsStr(top));e.setAttribute('class','rm show'+(isStair?' stair':'')+(off?' offf':''));e.dataset.c=c;
     e.addEventListener('click',ev=>{ev.stopPropagation();roomClick(c)});gR.appendChild(e)}markDet()}
 function roomClick(c){if(pick_){LINKS[cur+'|'+pick_]=c;saveLinks();appLink(cur,pick_,c);const k=pick_;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';locate(c);lists();return}locate(c)}
 function locate(c){const rp=(D.roompolys||{})[cur];if(!rp||!rp[c])return;actRoom=c;
@@ -401,6 +410,7 @@ function drawNA(){gN.innerHTML='';if(!curFloor)return;
   for(const o of (((D.notdrawn||{})[cur]||{})[curFloor]||[]))naPiece(o,'notdrawn','Not yet plotted on the map – to be drawn');}
 function applyFloor(an){drawNA();const v=D.groups[cur];document.querySelectorAll('#allrooms .ar.offf').forEach(e=>e.classList.remove('offf'));if(!v)return;const fm={};v.rooms.forEach(r=>{fm[r.c]=r.f});
   document.querySelectorAll('#rooms .rm').forEach(e=>{const og=((D.outside||{})[cur]||[]).includes(e.dataset.c);const off=og?fm[e.dataset.c]!==curFloor:(!!curFloor&&fm[e.dataset.c]!==curFloor);e.classList.toggle('offf',off);e.classList.remove('flrin');if(an&&curFloor&&!off){void e.getBoundingClientRect();e.classList.add('flrin')}});
+  document.querySelectorAll('#rwalls .wall').forEach(e=>{const og=((D.outside||{})[cur]||[]).includes(e.dataset.c);const off=og?fm[e.dataset.c]!==curFloor:(!!curFloor&&fm[e.dataset.c]!==curFloor);e.classList.toggle('offf',off)});
   document.querySelectorAll('#allrooms .ar').forEach(e=>{if(e.dataset.g===cur&&curFloor&&fm[e.dataset.c]!==curFloor)e.classList.add('offf')});
   if(an){const rp=(D.roompolys||{})[cur]||{};let bb=null;for(const [c,p] of Object.entries(rp)){if(curFloor&&fm[c]!==curFloor)continue;const b=rbox(p);bb=bb?[Math.min(bb[0],b[0]),Math.min(bb[1],b[1]),Math.max(bb[2],b[2]),Math.max(bb[3],b[3])]:b}
     if(curFloor&&bb){let ba=null;const og=(D.outside||{})[cur]||[];for(const [c,p] of Object.entries(rp)){if(og.includes(c))continue;const b=rbox(p);ba=ba?[Math.min(ba[0],b[0]),Math.min(ba[1],b[1]),Math.max(ba[2],b[2]),Math.max(ba[3],b[3])]:b}

@@ -1,5 +1,8 @@
 # Changelog
 
+## v34 (3 Dec 2026)
+- Rooms in detailed view now render with a cheap pseudo-3D "raised block" look - a shaded wall face under each room, lifted toward a flat roof - while corridors/circulation (`d:"Circ"` in the SCC schedule) stay flat, as asked ("show the rooms in a rendered 3d style and the circulation spaces and corridors as flat"). Stairs also stay flat (they already get their own tread-pattern fill from v33). Wall height is capped relative to each room's own size so small rooms (cupboards etc.) don't look top-heavy. This is a pure rendering change in `buildRooms()` - `D.roompolys` is untouched, and it is applied sitewide rather than just Q Block, since the Circ/Stairs split needed no new data. Easy to roll back to flat rooms if it doesn't read well in practice - it's isolated to `buildRooms()`/`applyFloor()` and a few new CSS rules.
+
 ## v33 (3 Dec 2026)
 - Stairs now render with a tread-line pattern instead of a flat fill, in detailed room view. Identified from the existing SCC room schedule (`d:"Stairs"` in the room data we already have - no new extraction needed), found 5 scheduled stairs sitewide (HB x3, KH x1, SP x1); only those with a traced polygon currently draw (HB G0010 has no outline yet, tracked in the existing backlog). Also confirmed along the way: 103 SCC rooms are scheduled `d:"Circ"` (corridors/circulation) - this is the data the 3D-rooms-vs-flat-corridors work (next) will key off.
 
