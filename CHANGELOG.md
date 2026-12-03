@@ -1,5 +1,8 @@
 # Changelog
 
+## v37 (3 Dec 2026)
+- Removed doors entirely - both the v36 3D door-panel rendering and the v35 door data/extraction - after the 3D version still wasn't what Iain had in mind. Map is back to no door representation at all (pre-v35 state). Rooms, walls, stairs and corridors (v32-v34) are untouched. The extraction method (fitting circles to the flattened swing-arc line segments, reusing each building's existing PDF-to-map transform) is documented in the v35/v36 entries above if doors are revisited later with a clearer idea of what "right" looks like.
+
 ## v36 (3 Dec 2026)
 - Reworked the v35 door symbols: instead of a flat plan-view hinge+leaf line, doors now render as a small 3D standing panel (wood-toned, matching the room/wall extrusion style from v34) plus a dark pivot post, so they read as an actual door object against the wall rather than a drafting symbol (Iain: "lets take the doors off, that isnt what i meant, i was hoping we could show a 3d door on the walls"). Same underlying door data from v35 (hinge + swing-midpoint), only the rendering changed.
 
