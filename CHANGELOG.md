@@ -1,5 +1,11 @@
 # Changelog
 
+## v29 (3 Dec 2026)
+- Fixed: on a multi-floor building where a floor has no (or only partial) traced geometry, clicking in the empty area used to fall through to the building silhouette underneath and bounce you back to the facade/site view (reported on H Block Mezzanine). The floor overlay now sits above the building shape and swallows clicks, so nothing bounces back.
+- Split the single "not accessible from this floor" grey/red-hatch overlay into two distinct, separately-computed states: grey **void space** (this patch of the building genuinely belongs to a different floor — we have real drawn geometry for it there) and amber **not yet drawn** (no geometry exists for this patch on any floor — a genuine gap in the trace, not a different floor). Dropped the old hatch pattern and permanent on-plan text for plain flat fills; each area now shows its explanation as a hover tooltip instead. The KES rooms panel has matching, accurate banners for whichever applies on the selected floor.
+- Added `tools/compute_noacc.py` to regenerate both overlays from the current `D.roompolys` — re-run it after any future redraw so "not yet drawn" areas shrink automatically as rooms get traced.
+- Recomputing against the current (v28) room geometry also surfaced that SP (Sports Centre/Leisure Centre) First floor has zero traced rooms at all (previously masked by the stale hatch data) — now clearly flagged amber as backlog, not silently blank.
+
 ## v28 (3 Dec 2026)
 - Redrawn from the real SCC vector drawings: HB, JH, YB, NC, PV, GZ, KH, GA, SP, BA, DT, 4243, 4041, 5152, BY (15 buildings, on top of QB from v27 — all 16 buildings that had both an existing hand-trace and a matching SCC sheet). Rooms are far more complete and accurate; biggest gains are Bader Hall (56 rooms -> 87) and Johnson Hall (40 -> 57).
 - Confirmed with Iain: Rifle Range (SCC 01124), Swimming Pool (SCC 01134) and five unnamed Mobile sheets (SCC 01125-01129) no longer exist on site. These are never drawn and never counted as missing — see design-notes.md.
