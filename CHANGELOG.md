@@ -1,5 +1,9 @@
 # Changelog
 
+## v26 (3 Dec 2026)
+- Mobile-building map tags now show the room numbers instead of the old internal R1/R4/R5 codes: Rooms 40-41 shows "4041", Rooms 42-43 shows "42/43", Rooms 51-52 shows "51/52".
+- Q Block: added Q2 (SCC G0028) to the KES room list.
+
 ## v25 (3 Dec 2026)
 - Rooms are labelled by their KES name on the map and on printed sheets (SCC code small underneath in print). No SCC code is shown on the map for a matched room.
 - A room with no KES match yet shows its SCC code in amber with "awaiting KES match", on the map, in print and as a badge in the room panel.
