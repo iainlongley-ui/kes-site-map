@@ -52,7 +52,7 @@ def labels(pg,boxes=None):
                     if boxes is not None:boxes.append((t,(x0,y0,x1,y1)))
     return out
 def leaders(pg,lab_boxes,mw):
-    """Labels outside their room carry a thin leader line ending in a filled arrowhead: return code -> point just inside the room."""
+    """Labels outside their room carry a thin leader line ending in a filled arrowhead: return label index -> point just inside the room."""
     thin=[];heads=[]
     for d in pg.get_drawings():
         if d['type'] in('f','fs') and d.get('fill') is not None and len(d['items'])<=4 and sum(d['fill'])<0.6:
@@ -68,7 +68,7 @@ def leaders(pg,lab_boxes,mw):
                 if it[0]=='l' and ((it[1].x-it[2].x)**2+(it[1].y-it[2].y)**2)>100:thin.append((it[1].x,it[1].y,it[2].x,it[2].y))
     hv=[p for h in heads for p in h]
     out={}
-    for code,(x0,y0,x1,y1) in lab_boxes:
+    for li,(code,(x0,y0,x1,y1)) in enumerate(lab_boxes):
         best=None
         for (ax,ay,bx,by) in thin:
             for (px,py,qx,qy) in((ax,ay,bx,by),(bx,by,ax,ay)):
@@ -78,9 +78,9 @@ def leaders(pg,lab_boxes,mw):
                         if dd<3 and (best is None or dd<best[0]):
                             ln=((qx-px)**2+(qy-py)**2)**.5 or 1
                             best=(dd,qx+(qx-px)/ln*3,qy+(qy-py)/ln*3)
-        if best:out[code]=(best[1],best[2])
+        if best:out[li]=(best[1],best[2])
     return out
-def close_envelope(wall,R=60):
+def close_envelope(wall,R=50):
     """Outside walls are broken by window and door openings far wider than an internal door. Find each building's
     envelope (walls closed by R pt: grown, holes filled, shrunk back) and draw its outline in as a wall, in place."""
     r=R*S;H,W=wall.shape
@@ -99,13 +99,19 @@ def extract(pdf,maxr=36,maxfrac=0.18):
         a=np.array([(x*S,y*S) for x,y in pl],np.int32).reshape(-1,1,2);cv2.polylines(wall,[a],False,255,1)
     raw=wall.copy()                 # line work as drawn: used to tell the drawings on a sheet apart
     close_envelope(wall)
+    d_raw=cv2.distanceTransform((raw==0).astype(np.uint8),cv2.DIST_L2,3)
+    k3=np.ones((3,3),np.uint8)
+    def env_frac(msk,r):
+        # share of the region's edge that is held only by the added envelope line, not by walls actually drawn.
+        # Outdoor gaps between buildings enclosed by the envelope score high; real rooms (even fully glazed ones) low.
+        ring=(cv2.dilate(msk.astype(np.uint8),k3)>0)&~msk
+        if not ring.any():return 0
+        return float((d_raw[ring]>r+2.5).mean())
     boxes=[];lab=labels(pg,boxes);mw=wall_width(pg)+0.01
-    ld=leaders(pg,boxes,mw)          # keyed by code; only used when the code is unique on the sheet
-    cnt_code={}
-    for c,_,_ in lab:cnt_code[c]=cnt_code.get(c,0)+1
+    ld=leaders(pg,boxes,mw)          # keyed by label index
     seeds=[]
     for i,(c,x,y) in enumerate(lab):
-        if c in ld and cnt_code[c]==1:x,y=ld[c]
+        if i in ld:x,y=ld[i]
         seeds.append((i,c,int(x*S),int(y*S)))
     done={};rad={}
     for r in range(0,maxr+1):
@@ -131,11 +137,36 @@ def extract(pdf,maxr=36,maxfrac=0.18):
             ys,xs=np.where(cc==ci)
             if xs.min()<=1 or ys.min()<=1 or xs.max()>=W-2 or ys.max()>=H-2:continue
             msk=(cc==ci)
+            if env_frac(msk,r)>0.35:continue
             for i in ids:
                 if i not in done:done[i]=msk;rad[i]=r
+    # Second pass: some partitions are drawn as single thin lines. For labels still not placed, add every straight
+    # line of 15 pt or more and try again (results flagged approximate: furniture lines can trim the room).
+    approx=set()
+    if len(done)<len(seeds):
+        thin=wall.copy()
+        for d in pg.get_drawings():
+            for it in d['items']:
+                if it[0]=='l' and ((it[1].x-it[2].x)**2+(it[1].y-it[2].y)**2)>225:
+                    cv2.line(thin,(int(it[1].x*S),int(it[1].y*S)),(int(it[2].x*S),int(it[2].y*S)),255,1)
+        for r in range(0,maxr+1,2):
+            m=cv2.dilate(thin,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))) if r else thin
+            n2,c2=cv2.connectedComponents((m==0).astype(np.uint8),connectivity=4)
+            comp={}
+            for i,c,x,y in seeds:
+                if 0<=y<H and 0<=x<W and c2[y,x]:comp.setdefault(c2[y,x],[]).append((i,c))
+            for ci,ss in comp.items():
+                if len({c for _,c in ss})!=1:continue
+                ids=[i for i,_ in ss if i not in done]
+                if not ids:continue
+                msk=(c2==ci)
+                if msk.sum()>maxfrac*H*W:continue
+                ys,xs=np.where(msk)
+                if xs.min()<=1 or ys.min()<=1 or xs.max()>=W-2 or ys.max()>=H-2:continue
+                if env_frac(msk,r)>0.35:continue
+                for i in ids:done[i]=msk;rad[i]=max(r,2);approx.add(i)
     # Open-plan spaces (corridors, landings, lift lobbies) have no wall between their labels. Share each such space
     # between its remaining labels by nearest label, and flag those rooms as approximate.
-    approx=set()
     taken=np.zeros((H,W),bool)
     for m in {id(m):m for m in done.values()}.values():taken|=m
     sizes=np.bincount(cc.ravel(),minlength=n)
@@ -153,7 +184,7 @@ def extract(pdf,maxr=36,maxfrac=0.18):
         ys,xs=np.where(cc==ci)
         if xs.min()<=1 or ys.min()<=1 or xs.max()>=W-2 or ys.max()>=H-2:continue
         region=(cc==ci)&~taken
-        if not region.any():continue
+        if not region.any() or env_frac(cc==ci,maxr)>0.35 or region.sum()>0.03*H*W:continue
         z=np.ones((H,W),np.uint8)
         for k,(i,c,x,y) in enumerate(ss):z[y,x]=0
         _,lab_=cv2.distanceTransformWithLabels(z,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
