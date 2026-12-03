@@ -55,6 +55,14 @@ function makeInstance(root){
       k=Math.min(W,H)/sp*(R?.72:1.05)*elZ.value/100,S=sc(),h=wh()/S,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(t),st=Math.sin(t);
     const P=(x,y,z)=>{x-=C[0];y-=C[1];const u=x*ca-y*sa,v=x*sa+y*ca;return[W/2+u*k,H/2+(v*st-z*ct)*k,v*ct+z*st,v]};
     const path=q=>{q.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath()};
+    if(D.ext&&!R){const xs=D.w.flatMap(w=>[w[0],w[2]]),ys=D.w.flatMap(w=>[w[1],w[3]]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),cx=(x0+x1)/2,cy=(y0+y1)/2,pad=Math.max(x1-x0,y1-y0)*.55;
+      X.beginPath();path([[cx-pad,cy-pad],[cx+pad,cy-pad],[cx+pad,cy+pad],[cx-pad,cy+pad]].map(p=>P(p[0],p[1],-.01)));X.fillStyle='#c7d8ac';X.fill();
+      for(const[tx,ty]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([tx,ty])=>{const dx=tx-cx,dy=ty-cy,L=Math.hypot(dx,dy)||1,off=pad*.3;return[tx+dx/L*off,ty+dy/L*off]})){
+        const base=P(tx,ty,0),top=P(tx,ty,3/S),tw=.16/S*k;
+        X.beginPath();X.moveTo(base[0]-tw,base[1]);X.lineTo(base[0]+tw,base[1]);X.lineTo(top[0]+tw*.6,top[1]);X.lineTo(top[0]-tw*.6,top[1]);X.closePath();X.fillStyle='#8a6a42';X.fill();
+        const r1=1.3/S*k,r2=.95/S*k;
+        X.beginPath();X.arc(top[0]-r1*.3,top[1]-r1*.5,r1,0,7);X.fillStyle='#5f8a4a';X.fill();
+        X.beginPath();X.arc(top[0]+r2*.5,top[1]-r2*.2,r2,0,7);X.fillStyle='#6f9a55';X.fill()}}
     for(const[c,rings]of(R?[[R.col,[R.p]]]:D.f)){X.beginPath();rings.forEach(r=>path(r.map(p=>P(p[0],p[1],0))));X.fillStyle=c;X.fill('evenodd')}
     for(const r of(R?[R]:D.r)){if(!r||!r.mk)continue;for(const[c,w,p]of r.mk){X.beginPath();p.forEach((v,i)=>{const q=P(v[0],v[1],0);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])});X.strokeStyle=c;X.lineWidth=Math.max(.5,w*k/S);X.stroke()}}
     const F=[];let al=1;const face=(x1,y1,x2,y2,z1,z2,fill,line,br)=>{const bl=[];if(br)for(let z=Math.ceil(br[0]*S/.3)*.3/S;z<br[1];z+=.3/S)bl.push([P(x1,y1,z),P(x2,y2,z)]);const q=[P(x1,y1,z1),P(x2,y2,z1),P(x2,y2,z2),P(x1,y1,z2)];F.push([D.ext?(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4:(q[0][3]+q[1][3])/2,q,fill,line,al,bl])};
@@ -94,7 +102,8 @@ function makeInstance(root){
         for(const t of tr){const[p,q_,r]=t,u=[(q_[0]-p[0])*S,(q_[1]-p[1])*S,q_[2]-p[2]],v=[(r[0]-p[0])*S,(r[1]-p[1])*S,r[2]-p[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const L_=Math.hypot(...n)*Math.sign(n[2]||1)||1;n=n.map(x=>x/L_);const rx=n[0]*ca-n[1]*sa,ry=n[0]*sa+n[1]*ca,f=Math.max(.72,Math.min(1.22,1+.4*rx+.18*ry+.5*(n[2]-.85)));const q=t.map(p=>P(p[0],p[1],e+p[2]/S));RR.push([q.reduce((s,p)=>s+p[2],0)/q.length,q,shh('#646c76',f)])}}
         RR.sort((m,n)=>m[0]-n[0]);for(const[,q,f]of RR){X.beginPath();path(q);X.fillStyle=f;X.fill();X.strokeStyle=f;X.lineWidth=.8;X.stroke()}}
       else{const lv=D.kind=='living';for(const p of D.fp){X.beginPath();path(p.map(v=>P(v[0],v[1],e)));X.fillStyle=lv?'#6f9446':'#a3a6aa';X.fill();X.strokeStyle=D.k=='cream'?'#cdbd92':'#7c3322';X.lineWidth=2.5;X.stroke();
-        if(lv){X.save();X.clip();const xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),x0=Math.min(...xs),y0=Math.min(...ys),wx=Math.max(...xs)-x0,wy=Math.max(...ys)-y0;for(let i=0;i<900;i++){const q=P(x0+(i*.618034%1)*wx,y0+(i*.754877%1)*wy,e);X.fillStyle=['#86ad55','#557a35','#9a9a50'][i%3];X.beginPath();X.arc(q[0],q[1],Math.max(1,.22/S*k),0,7);X.fill()}X.restore()}}}}
+        if(lv){X.save();X.clip();const xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),x0=Math.min(...xs),y0=Math.min(...ys),wx=Math.max(...xs)-x0,wy=Math.max(...ys)-y0;for(let i=0;i<900;i++){const q=P(x0+(i*.618034%1)*wx,y0+(i*.754877%1)*wy,e);X.fillStyle=['#86ad55','#557a35','#9a9a50'][i%3];X.beginPath();X.arc(q[0],q[1],Math.max(1,.22/S*k),0,7);X.fill()}X.restore()}
+        else{X.save();X.clip();const xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys),step=1.1/S;X.strokeStyle='rgba(60,64,70,.18)';X.lineWidth=1;X.beginPath();for(let o=-( y1-y0);o<(x1-x0);o+=step){const a1=P(x0+o,y0,e),b1=P(x0+o+(y1-y0),y1,e);X.moveTo(a1[0],a1[1]);X.lineTo(b1[0],b1[1])}X.stroke();X.restore()}}}}
     hit=[];
     if(R){return}
     if(lab){X.textAlign='center';X.font='bold 11px Arial';X.lineWidth=3;X.strokeStyle='#fff';X.fillStyle='#111';const used=[];
@@ -167,12 +176,15 @@ window.KES3D = {
   _cache:{},
   _instance:null,
   async open(root, groupKey, dataUrl, opts){
-    if(!this._cache[groupKey]){
-      const res = await fetch(dataUrl);
-      if(!res.ok)throw new Error('3D data not found for '+groupKey);
-      this._cache[groupKey] = await res.json();
-    }
     root.classList.add('k3d-open');
+    if(!this._cache[groupKey]){
+      root.innerHTML='<div class="k3d-loading">Loading 3D model…</div>';
+      try{
+        const res = await fetch(dataUrl);
+        if(!res.ok)throw new Error('3D data not found for '+groupKey);
+        this._cache[groupKey] = await res.json();
+      }catch(e){root.classList.remove('k3d-open');root.innerHTML='';throw e}
+    }
     this._instance = makeInstance(root);
     this._instance.load(groupKey, this._cache[groupKey], opts);
     return this._instance;
