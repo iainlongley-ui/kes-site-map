@@ -1,5 +1,8 @@
 # Changelog
 
+## v24 (3 Dec 2026)
+- Fix: the building header (including the Edit building info form) scrolls, so the bottom of the form is reachable.
+
 ## v23 (3 Dec 2026)
 - App bridge: receives `kes:appdata` from the app; shows open REACT counts per building and room, room users with Approve/Reject/End (admins), add-a-user form; saves building info and Pick-on-plan links back through the app.
 ## v22
