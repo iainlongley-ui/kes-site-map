@@ -115,6 +115,7 @@ def register(group, map_poly_key, floor_fl, known_bad=()):
     labels, rooms = rec["l"], rec["r"]
 
     d3_by_code = {}
+    d3_furn_by_code = {}
     no_poly = []
     for lab, room in zip(labels, rooms):
         code = lab[0]
@@ -122,6 +123,8 @@ def register(group, map_poly_key, floor_fl, known_bad=()):
             no_poly.append(code)
             continue
         d3_by_code[code] = room["p"]
+        if room.get("o"):
+            d3_furn_by_code[code] = room["o"]
     print("labels with no 3D polygon:", no_poly)
 
     flat_codes = set(flat.keys())
@@ -182,11 +185,30 @@ def register(group, map_poly_key, floor_fl, known_bad=()):
     outside = union.difference(bldg_poly.buffer(5)).area
     print("room area outside building (+5 buffer):", outside)
 
+    # Furniture (the 3D source's per-room "o" list: [type, x, y, dir_x, dir_y]) rides the
+    # same similarity transform as its room: position through the full transform, direction
+    # through rotation only (no scale, no translation - it's a unit facing vector).
+    new_furn = {}
+    for code, items in d3_furn_by_code.items():
+        if code in known_bad or code not in new_rooms:
+            continue
+        out = []
+        for tt, ox, oy, fx, fy in items:
+            (nx, ny), = transform([[ox, oy]])
+            d = R @ np.array([fx, fy])
+            norm = np.hypot(d[0], d[1]) or 1
+            out.append([tt, round(nx, 1), round(ny, 1), round(d[0] / norm, 3), round(d[1] / norm, 3)])
+        new_furn[code] = out
+    furn_count = sum(len(v) for v in new_furn.values())
+    print("furniture items carried over:", furn_count, "across", len(new_furn), "rooms")
+
     out_dir = f"{ROOT}/tools/scratch"
     os.makedirs(out_dir, exist_ok=True)
     tag = f"{group}_{floor_fl.replace(' ', '_')}"
     json.dump(new_rooms, open(f"{out_dir}/{tag}_roompolys.json", "w"))
     print(f"wrote {out_dir}/{tag}_roompolys.json")
+    json.dump(new_furn, open(f"{out_dir}/{tag}_roomfurn.json", "w"))
+    print(f"wrote {out_dir}/{tag}_roomfurn.json")
 
     try:
         import matplotlib
@@ -212,7 +234,7 @@ def register(group, map_poly_key, floor_fl, known_bad=()):
     except ImportError:
         pass
 
-    return new_rooms
+    return new_rooms, new_furn
 
 
 if __name__ == "__main__":
