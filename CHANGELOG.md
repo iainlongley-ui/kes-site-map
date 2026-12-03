@@ -1,5 +1,9 @@
 # Changelog
 
+## v27 (3 Dec 2026)
+- Q Block (QB): first building redrawn from the real SCC vector drawing. 38 rooms now traced accurately (was 27 rough hand-traced ones), fitted onto the existing site plan by matching 27 shared room centroids between the old and new shapes (mean fit error ~4.5px on a ~190px-tall building, i.e. well under 3%). Same technique will be used to redraw the rest of the buildings.
+- Checked every extracted sheet against its titles: 76 of 583 SCC rooms across the site still have no traced outline (mostly Bader Hall upper floors, Johnson Hall, the Leisure Centre and a few mobiles) — tracked for the next pass, not yet actioned.
+
 ## v26 (3 Dec 2026)
 - Mobile-building map tags now show the room numbers instead of the old internal R1/R4/R5 codes: Rooms 40-41 shows "4041", Rooms 42-43 shows "42/43", Rooms 51-52 shows "51/52".
 - Q Block: added Q2 (SCC G0028) to the KES room list.
