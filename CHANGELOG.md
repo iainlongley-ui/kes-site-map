@@ -1,5 +1,9 @@
 # Changelog
 
+## v44 (3 Dec 2026)
+- v43 only fixed G0001 and left the other 7 interior rooms as the original jagged, spiky traces - Iain, fairly: "is that how you think buildings work? what are the islands of green slop? look at the original and just give me that." He was right, it wasn't just G0001 - every small room in Rooms 51-52 had the same corrupted zig-zag geometry under the surface, it just hadn't been this visible until the building was viewed as a whole.
+- Redrawn the whole interior from scratch as plain rectangles, measured directly off Iain's floor plan photo (wall positions read pixel-by-pixel, not estimated) and placed on a proper grid within the building's own true shape: two equal classrooms (G0008/G0004) either end, WC/store/resources rooms in a clean 2x2-ish grid in the middle, corridor (G0001) and entrance porch filling what's left. Flat, simple, rectangular - matches Iain's steer: draw the 2D footprint flat and connected first, add perspective/walls on top of that, don't hand-sculpt each room's geometry.
+
 ## v43 (3 Dec 2026)
 - G0001 (External/Circ, Rooms 51-52) was a 27-point star-shaped mess - Iain: "why does it look like someone spilled it? it's a splat, not a vestibule." Measured the actual wall positions straight off his floor plan photo rather than inferring anything: in the real plan, G0001 is a simple, compact corridor running down the east side of the building (under the WC/disabled-WC/store cluster), not a shape wrapping round the whole middle of the building. Replaced the old point-soup with a clean 8-point facsimile of that - same east-side column, including the little entrance porch - built from the photo's wall positions and the building's own existing (already-correct) room edges, not estimated.
 
