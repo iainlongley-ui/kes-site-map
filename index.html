@@ -32,7 +32,8 @@ body.elev #foot,body.elev #allrooms,body.elev #noacc,body.elev #polys,body.elev 
 #unp{position:absolute;left:16px;bottom:14px;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12.5px;box-shadow:0 2px 10px #0002}
 #unp button{margin:4px 6px 0 0;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:14px;padding:3px 10px;font:500 12px Archivo;cursor:pointer}
 #panel{width:400px;max-width:46vw;background:#fff;border-left:1.5px solid var(--line);display:flex;flex-direction:column;min-height:0}
-#ph{padding:16px 18px 12px;border-bottom:1px solid var(--line);flex:none;max-height:72%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#ph{padding:12px 16px 10px;border-bottom:1px solid var(--line);flex:none;max-height:40%;overflow-y:auto;-webkit-overflow-scrolling:touch}#ph:has(#bedit>*){max-height:72%}
+#bplate{display:none;position:absolute;top:12px;right:76px;z-index:6;background:#262626;color:#fff;border:1px solid #f4f1ea;border-radius:6px;padding:5px 10px 6px;max-width:min(260px,45%);text-align:right;pointer-events:none;box-shadow:0 2px 8px #0003}#bplate b{display:block;font:700 12px Archivo,sans-serif;letter-spacing:.05em}#bplate i{display:block;font:500 10px Archivo,sans-serif;color:#f0dd9a;font-style:normal;margin-top:1px}body.elev #bplate{display:block}
 .aka{font-size:12.5px;color:var(--mut);margin-top:3px}.aka b{color:var(--navy);font-weight:600}.blist .bn{flex:1;min-width:0}.blist .aka{display:block;font-size:11.5px;margin:1px 0 0}.blist em{white-space:nowrap;padding-left:8px}
 .chip{display:inline-block;background:var(--navy);color:#fff;font:600 13px Oswald;letter-spacing:.08em;padding:3px 10px;border-radius:10px;margin-right:8px}
 h1{font:600 21px Oswald;letter-spacing:.03em;margin:0;color:var(--navy);display:flex;align-items:center}
@@ -786,12 +787,11 @@ renderHome();
   mk(EL,'rect',{x:fmt(x0-fH*.5),y:fmt(gY),width:fmt(x1-x0+fH),height:fmt(fH*.1),fill:'#d9d3c7',stroke:'#2b2b2b','stroke-width':.5,'vector-effect':'non-scaling-stroke',style:'pointer-events:none'});
   const doorX=big[0]+bw*.3;for(let x=x0+fH*.3;x<x1+fH*.5;x+=fH*(1.6+R()*2.2)){if(Math.abs(x-doorX)<fH*1.2)continue;const r=fH*(.28+R()*.22),sg=mk(EL,'g',{style:'pointer-events:none'});
    mk(sg,'ellipse',{cx:fmt(x),cy:fmt(gY-r*.35),rx:fmt(r*1.2),ry:fmt(r),fill:'#6f9a5a',stroke:'#2d4a2a','stroke-width':.6,'vector-effect':'non-scaling-stroke'});mk(sg,'ellipse',{cx:fmt(x),cy:fmt(gY-r*.35),rx:fmt(r*1.2),ry:fmt(r),fill:'url(#edot)'})}
-  // name plate
-  const nm=(D.groups[g].name||code).toUpperCase(),pf=fH*.52,ak=akaOf(g),aks=ak.length?'AKA  '+ak.join('  \u00b7  '):'',af=pf*.5,ah=aks?af*1.9:0,pw=Math.max(pf*.64*nm.length+pf*2,aks?af*.6*aks.length+pf*1.2:0),px=x0,py=top-extra-fH*.4-ah;
-  const pg=mk(EL,'g',{style:'pointer-events:none'});mk(pg,'rect',{x:fmt(px),y:fmt(py),width:fmt(pw),height:fmt(pf*1.9+ah),fill:'#262626',stroke:'#f4f1ea','stroke-width':1,'vector-effect':'non-scaling-stroke'});mk(pg,'rect',{x:fmt(px+pf*.2),y:fmt(py+pf*.2),width:fmt(pw-pf*.4),height:fmt(pf*1.5+ah),fill:'none',stroke:'#8a8a8a','stroke-width':.5,'vector-effect':'non-scaling-stroke'});
-  const pt=mk(pg,'text',{x:fmt(px+pw/2),y:fmt(py+pf*1.28),class:'enm'});pt.textContent=nm;pt.style.fontSize=fmt(pf)+'px';
-  if(aks){const at=mk(pg,'text',{x:fmt(px+pw/2),y:fmt(py+pf*1.28+af*2),class:'enm ena'});at.textContent=aks;at.style.fontSize=fmt(af)+'px'}
-  EL.querySelectorAll('.efc').forEach(n=>EL.appendChild(n));EL.appendChild(pg);
+  // name plate: a small corner panel (HTML), not part of the drawing
+  const nm=(D.groups[g].name||code).toUpperCase(),ak=akaOf(g),py=top-extra-fH*.4;
+  let bp=document.getElementById('bplate');if(!bp){bp=document.createElement('div');bp.id='bplate';document.getElementById('lyr').parentNode.appendChild(bp)}
+  bp.innerHTML='<b>'+esc(nm)+'</b>'+(ak.length?'<i>AKA '+ak.map(esc).join(' \u00b7 ')+'</i>':'');
+  EL.querySelectorAll('.efc').forEach(n=>EL.appendChild(n));
   const h=mk(EL,'text',{class:'eh',x:fmt((x0+x1)/2),y:fmt(bot+fH*(hasB?1.55:1.15))});h.textContent='Front elevation (south). Tap a floor to see its plan';h.style.fontSize=fmt(fH*.4)+'px';
   elRaw=[x0-fH*9,py-fH*.3,x1+fH*3,bot+fH*(hasB?2.2:1.7)]}
  window.__eb=getEB;

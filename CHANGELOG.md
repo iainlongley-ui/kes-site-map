@@ -1,6 +1,7 @@
 # Changelog
 
 ## v24 (3 Dec 2026)
+- Building name plate moved out of the drawing into a small card at the top right of the elevation view; panel header is compact unless editing, so the room list gets more space.
 - Layers/meters key hidden once a building is selected (elevation, floor and room views); still shown on the whole-site view.
 - Fix: the building header (including the Edit building info form) scrolls, so the bottom of the form is reachable.
 
