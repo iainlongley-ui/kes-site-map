@@ -1054,6 +1054,11 @@ let __k3dPendingRoom=null;
 function open3D(g){const root=document.getElementById('k3d');
   KES3D.open(root,g,'3d/'+g+'.json',{
     links:K3D_LINKS[g]||null,
+    roomInfo:(code)=>{if(!APPD)return '';const rec=roomRecByCode(g,code);if(!rec)return 'Not yet linked to a KES room';
+      const oc=roomOcc(g,rec.name),rc=roomReacts(g,rec.name),bits=[rec.name];
+      if(oc.length)bits.push(oc.length+' occupant'+(oc.length===1?'':'s'));
+      if(rc.length)bits.push(rc.length+' open REACT'+(rc.length===1?'':'s'));
+      return bits.join(' · ')},
     onFloor:(ourFloor,goFlat)=>{
       if(!goFlat)return;
       KES3D.close(root);

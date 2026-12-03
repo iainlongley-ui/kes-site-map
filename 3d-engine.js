@@ -44,7 +44,7 @@ function makeInstance(root){
   const elFloor=$('.k3d-floor'), elFlat=$('.k3d-flat'), elClose=$('.k3d-close'), elTitle=$('.k3d-title');
   const elInfo=$('.k3d-info'), elLab=$('.k3d-lab'), elRf=$('.k3d-rf'), elFu=$('.k3d-fu'), elTop=$('.k3d-top'), elRs=$('.k3d-rs'), elAll=$('.k3d-all');
 
-  let A=[], D=null, M, span, C=[0,0], furn=true, lab=true, hit=[], sel=-1, solid=false, roofOn=true, back=null, onFloor=null, onRoom=null, groupKey='', links=null;
+  let A=[], D=null, M, span, C=[0,0], furn=true, lab=true, hit=[], sel=-1, solid=false, roofOn=true, back=null, onFloor=null, onRoom=null, groupKey='', links=null, roomInfo=null;
   const linkText=code=>links&&links[code];
   const sc=()=>D.s, wh=()=>D.roof?span*sc()*.012:+elH.value;
   const ext=()=>{const xs=D.w.flatMap(w=>[w[0],w[2]]),ys=D.w.flatMap(w=>[w[1],w[3]]);M=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))};
@@ -119,7 +119,9 @@ function makeInstance(root){
   function open_(i){const R=D.r[i];if(!R){elInfo.textContent=D.l[i][0]+' '+D.l[i][1]+': no reliable outline yet, so no single-room view.';return}
     back=[[...C],elZ.value];sel=i;const x=R.p.map(p=>p[0]),y=R.p.map(p=>p[1]);C=[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2];elZ.value=100;elAll.hidden=false;
     const lb=D.l[i],lt=linkText(lb[0]);elTitle.textContent=lt?lb[0]+' – '+lt:lb[0]+' '+lb[1];
-    elInfo.textContent=D.roof?'':'Overall about '+(R.d[0]*D.s).toFixed(1)+' × '+(R.d[1]*D.s).toFixed(1)+' m, floor '+Math.round(R.a*D.s*D.s)+' m²';
+    const dims=D.roof?'':'Overall about '+(R.d[0]*D.s).toFixed(1)+' × '+(R.d[1]*D.s).toFixed(1)+' m, floor '+Math.round(R.a*D.s*D.s)+' m²';
+    const extra=roomInfo&&roomInfo(lb[0]);
+    elInfo.textContent=[dims,extra].filter(Boolean).join(' · ');
     draw();
     if(onRoom)onRoom(D.l[i][0], D.ourFloor||null)}
   function close_(){if(sel<0)return;sel=-1;C=back[0];elZ.value=back[1];elAll.hidden=true;
@@ -162,7 +164,7 @@ function makeInstance(root){
 
   return {
     load(gk, records, opts){
-      groupKey=gk;A=records;onFloor=(opts&&opts.onFloor)||null;onRoom=(opts&&opts.onRoom)||null;links=(opts&&opts.links)||null;
+      groupKey=gk;A=records;onFloor=(opts&&opts.onFloor)||null;onRoom=(opts&&opts.onRoom)||null;links=(opts&&opts.links)||null;roomInfo=(opts&&opts.roomInfo)||null;
       elFloor.innerHTML='';
       A.forEach((rec,j)=>{if(rec.fl!=='Outside and roof')elFloor.add(new Option(rec.fl.replace('Floor -1','Basement/Lower').replace(/^Floor /,'Floor '), j))});
       const extIdx=A.findIndex(r=>r.fl==='Outside and roof');
