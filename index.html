@@ -450,11 +450,12 @@ function lists(){if(mergeBG!==cur){mergeSel.clear();mergeBG=cur}const v=D.groups
   for(const f of fls){const rs=scc.filter(r=>r.f===f);if(!rs.length)continue;
     if(v.floors.length>1&&!curFloor)h+='<div class="sub" style="margin:10px 0 2px;font-weight:600;color:#1F3864">'+f+' floor ('+rs.length+')</div>';
     h+=rs.map(r=>{const mk=/circ/i.test(r.d||'')&&!link[r.c]?'<input type="checkbox" class="mrg" data-c="'+esc(r.c)+'"'+(mergeSel.has(r.c)?' checked':'')+' style="vertical-align:middle;margin-right:6px">':'';
-      return '<div class="row'+(RP[r.c]?' loc':' dt')+'" data-s="'+esc(r.c)+'"'+(RP[r.c]?' data-c="'+r.c+'"':'')+'><div>'+mk+esc(r.d)+(link[r.c]?'<small>KES: '+esc(link[r.c])+'</small>':'')+'</div><span>'+'<span class="badge s">'+esc(r.c)+'</span>'+(!link[r.c]?'<span class="pin" data-create="'+esc(r.c)+'" data-d="'+esc(r.d)+'">Create KES room</span>':'')+'</span></div>'}).join('')}
+      const act=!link[r.c]?'<span class="pin" data-create="'+esc(r.c)+'" data-d="'+esc(r.d)+'">Create KES room</span>':'<span class="pin" data-unlink="'+esc(r.c)+'" data-kes="'+esc(link[r.c])+'">Unlink</span>';
+      return '<div class="row'+(RP[r.c]?' loc':' dt')+'" data-s="'+esc(r.c)+'"'+(RP[r.c]?' data-c="'+r.c+'"':'')+'><div>'+mk+esc(r.d)+(link[r.c]?'<small>KES: '+esc(link[r.c])+'</small>':'')+'</div><span>'+'<span class="badge s">'+esc(r.c)+'</span>'+act+'</span></div>'}).join('')}
   const L=document.getElementById('lists');L.innerHTML=h;
   L.querySelectorAll('.row.loc').forEach(r=>r.onclick=()=>locate(r.dataset.c));
   L.querySelectorAll('.row.dt[data-s]').forEach(r=>r.onclick=()=>{actRoom=r.dataset.s;renderDet();pb.scrollTop=0});
-  L.querySelectorAll('.pin').forEach(p=>p.onclick=ev=>{ev.stopPropagation();if(p.dataset.create)appCreateRoom(cur,p.dataset.create,p.dataset.d);else startPick(p.dataset.n)});
+  L.querySelectorAll('.pin').forEach(p=>p.onclick=ev=>{ev.stopPropagation();if(p.dataset.create)appCreateRoom(cur,p.dataset.create,p.dataset.d);else if(p.dataset.unlink)appUnlinkRoom(cur,p.dataset.unlink,p.dataset.kes);else startPick(p.dataset.n)});
   L.querySelectorAll('.mrg').forEach(cb=>{cb.onclick=ev=>{ev.stopPropagation();if(cb.checked)mergeSel.add(cb.dataset.c);else mergeSel.delete(cb.dataset.c);mergeBar()}});
   if(Object.keys(LINKS).length&&has){const b=document.createElement('button');b.className='pin';b.style.margin='12px 0';b.textContent='Copy my room links';b.onclick=()=>{const txt=Object.entries(LINKS).map(([k,v])=>k.replace('|',' → ')+' = '+v).join('\n');try{navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Copy blocked'}};L.appendChild(b)}
   if(actRoom)document.querySelectorAll('.row.loc').forEach(r=>r.classList.toggle('act',r.dataset.c===actRoom))
@@ -629,6 +630,8 @@ const lc=x=>String(x==null?'':x).trim().toLowerCase();
 function appPost(type,o){try{parent!==window&&parent.postMessage(Object.assign({source:'kes-map',type},o),'*')}catch(e){}}
 const appBld=g=>APPD&&APPD.buildings.find(b=>b.code===appCodes(g)[0]);
 const roomRec=(g,n)=>APPD&&APPD.rooms.find(r=>appCodes(g).includes(r.building_code)&&lc(r.name)===lc(n));
+// looks up by SCC code, not name - needed wherever several Room records can share a name (a merged room)
+const roomRecByCode=(g,c)=>APPD&&APPD.rooms.find(r=>appCodes(g).includes(r.building_code)&&r.scc_room===c);
 const roomReacts=(g,n)=>APPD?APPD.reacts.filter(x=>appCodes(g).includes(x.building_code)&&lc(x.room)===lc(n)&&n):[];
 const roomOcc=(g,n)=>APPD?APPD.occ.filter(o=>appCodes(g).includes(o.building_code)&&lc(o.room_name)===lc(n)&&o.status!=='Rejected'&&o.status!=='Ended'):[];
 function appBldInfo(g){if(!APPD)return '';const cs=appCodes(g),n=APPD.reacts.filter(x=>cs.includes(x.building_code)).length;return '<div class="sub"><b>'+n+'</b> open REACT'+(n===1?'':'s')+' in this building</div>'}
@@ -637,6 +640,13 @@ function appRoomInfo(g,n){if(!APPD)return '';const rc=roomReacts(g,n),oc=roomOcc
  if(oc.length)h+='<small>Users: '+oc.slice(0,4).map(o=>esc(o.person_name)+(o.role?' ('+esc(o.role)+')':'')+(o.status==='Pending'?' – pending':'')).join(', ')+(oc.length>4?' +'+(oc.length-4):'')+'</small>';
  return h}
 function appLink(g,name,c){if(!APPD||!APPD.isAdmin)return;const rec=roomRec(g,name);if(!rec)return;rec.scc_room=c;rec.scc_building=D.groups[g].scc||rec.scc_building;appPost('link-room',{id:rec.id,scc_building:D.groups[g].scc||'',scc_room:c})}
+function appUnlinkRoom(g,c,name){if(!APPD||!APPD.isAdmin)return;
+ if(!confirm('Unlink SCC '+c+' from "'+name+'"?\n\nThis only undoes the match — it won’t delete the KES room or touch the SCC data. You can then link SCC '+c+' to the right room.'))return;
+ const rec=roomRecByCode(g,c);if(rec){rec.scc_room='';rec.scc_building=''}
+ const k=D.groups[g].kes.find(x=>x.s===c);if(k)k.s='';
+ if(LINKS[g+'|'+name]===c)delete LINKS[g+'|'+name];
+ saveLinks();lists();
+ appPost('unlink-room',{building_code:appCodes(g)[0],scc_room:c})}
 function appCreateRoom(g,c,desc){if(!APPD||!APPD.isAdmin)return;
  const name=(window.prompt('New KES room name for SCC '+c+(desc?' ('+desc+')':'')+':\n\nHouse style: capitalise each main word, codes in capitals (H10, WC, GF), offices end with the occupant’s initials.','')||'').trim();
  if(!name)return;

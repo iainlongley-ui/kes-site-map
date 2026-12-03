@@ -1,5 +1,9 @@
 # Changelog
 
+## v40 (3 Dec 2026)
+- Added "Unlink" to any already-matched SCC room in the building panel, so a mismatch (Iain: "accidentally marked a toilet as an entry corridor") can be undone - clears that Room's SCC link without deleting the KES room itself, so it goes back to "Create KES room" / can be matched to the right one. Looks the Room up by building + SCC code rather than by name, since a merge can leave several Rooms sharing a name.
+- New `unlink-room` bridge message (`docs/app-bridge.md`), same admin-only model as the others.
+
 ## v39 (3 Dec 2026)
 - Added "Merge into KES room" for circulation spaces: in the SCC rooms list, any unmatched circulation code (SCC description containing "Circ") now gets a tick-box; tick several and a bar appears to merge them under one KES room name (Iain: on New Chemistry, the whole entry corridor is one SCC code but in reality covers several circulation areas - wanted to fold them all under one KES room, e.g. "Entry Corridor").
 - Deliberately NOT one Room record holding several SCC codes: it creates one Room per ticked code, all sharing the chosen name, so asbestos status and asset/REACT matching - which work by matching one scc_room to one Room - need no changes. The KES rooms list shows these as several rows with the same name, each with its own SCC badge, rather than one row with several badges (checked with Iain - the simpler, safer option given this touches asbestos matching).
