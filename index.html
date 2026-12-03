@@ -1046,9 +1046,14 @@ renderHome();
 <script src="3d-engine.js"></script>
 <script>
 window.HAS3D=new Set(['BA','DT','QB','GA','JH','HB','KH','5152','SP','4243','BY','4041','GZ','NC','PV','YB']);
+// Rooms that are really the link/corridor through to another building - shown as "Towards <code>"
+// in the 3D view instead of their SCC code. Keyed by map group code, then by SCC room code.
+// Add to this as Iain confirms which room is the actual physical link for each case.
+window.K3D_LINKS={};
 let __k3dPendingRoom=null;
 function open3D(g){const root=document.getElementById('k3d');
   KES3D.open(root,g,'3d/'+g+'.json',{
+    links:K3D_LINKS[g]||null,
     onFloor:(ourFloor,goFlat)=>{
       if(!goFlat)return;
       KES3D.close(root);

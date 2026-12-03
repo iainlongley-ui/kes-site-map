@@ -44,7 +44,8 @@ function makeInstance(root){
   const elFloor=$('.k3d-floor'), elFlat=$('.k3d-flat'), elClose=$('.k3d-close'), elTitle=$('.k3d-title');
   const elInfo=$('.k3d-info'), elLab=$('.k3d-lab'), elRf=$('.k3d-rf'), elFu=$('.k3d-fu'), elTop=$('.k3d-top'), elRs=$('.k3d-rs'), elAll=$('.k3d-all');
 
-  let A=[], D=null, M, span, C=[0,0], furn=true, lab=true, hit=[], sel=-1, solid=false, roofOn=true, back=null, onFloor=null, onRoom=null, groupKey='';
+  let A=[], D=null, M, span, C=[0,0], furn=true, lab=true, hit=[], sel=-1, solid=false, roofOn=true, back=null, onFloor=null, onRoom=null, groupKey='', links=null;
+  const linkText=code=>links&&links[code];
   const sc=()=>D.s, wh=()=>D.roof?span*sc()*.012:+elH.value;
   const ext=()=>{const xs=D.w.flatMap(w=>[w[0],w[2]]),ys=D.w.flatMap(w=>[w[1],w[3]]);M=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))};
 
@@ -107,14 +108,17 @@ function makeInstance(root){
     hit=[];
     if(R){return}
     if(lab){X.textAlign='center';X.font='bold 11px Arial';X.lineWidth=3;X.strokeStyle='#fff';X.fillStyle='#111';const used=[];
-      D.l.forEach(([c,n,x,y],ri)=>{const p=P(x,y,1),s=k>3.2?c+' '+n:c,w=X.measureText(s).width;const b=[p[0]-w/2,p[1]-10,p[0]+w/2,p[1]+3];if(used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))return;used.push(b);X.strokeText(s,p[0],p[1]);X.fillText(s,p[0],p[1]);hit.push([b,ri])})}
+      D.l.forEach(([c,n,x,y],ri)=>{const lt=linkText(c),p=P(x,y,1),s=lt||(k>3.2?c+' '+n:c),w=X.measureText(s).width;const b=[p[0]-w/2,p[1]-10,p[0]+w/2,p[1]+3];if(used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))return;used.push(b);
+        if(lt){X.save();X.fillStyle='#1d4e8c';X.strokeText(s,p[0],p[1]);X.fillText(s,p[0],p[1]);X.restore()}
+        else{X.strokeText(s,p[0],p[1]);X.fillText(s,p[0],p[1])}
+        hit.push([b,ri])})}
   }
   function rspan(R){const x=R.p.map(p=>p[0]),y=R.p.map(p=>p[1]);return Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))*1.15}
   const inside=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
 
   function open_(i){const R=D.r[i];if(!R){elInfo.textContent=D.l[i][0]+' '+D.l[i][1]+': no reliable outline yet, so no single-room view.';return}
     back=[[...C],elZ.value];sel=i;const x=R.p.map(p=>p[0]),y=R.p.map(p=>p[1]);C=[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2];elZ.value=100;elAll.hidden=false;
-    const lb=D.l[i];elTitle.textContent=lb[0]+' '+lb[1];
+    const lb=D.l[i],lt=linkText(lb[0]);elTitle.textContent=lt?lb[0]+' – '+lt:lb[0]+' '+lb[1];
     elInfo.textContent=D.roof?'':'Overall about '+(R.d[0]*D.s).toFixed(1)+' × '+(R.d[1]*D.s).toFixed(1)+' m, floor '+Math.round(R.a*D.s*D.s)+' m²';
     draw();
     if(onRoom)onRoom(D.l[i][0], D.ourFloor||null)}
@@ -158,7 +162,7 @@ function makeInstance(root){
 
   return {
     load(gk, records, opts){
-      groupKey=gk;A=records;onFloor=(opts&&opts.onFloor)||null;onRoom=(opts&&opts.onRoom)||null;
+      groupKey=gk;A=records;onFloor=(opts&&opts.onFloor)||null;onRoom=(opts&&opts.onRoom)||null;links=(opts&&opts.links)||null;
       elFloor.innerHTML='';
       A.forEach((rec,j)=>{if(rec.fl!=='Outside and roof')elFloor.add(new Option(rec.fl.replace('Floor -1','Basement/Lower').replace(/^Floor /,'Floor '), j))});
       const extIdx=A.findIndex(r=>r.fl==='Outside and roof');
