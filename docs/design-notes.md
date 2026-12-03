@@ -1,0 +1,73 @@
+# KES Safe Site map: design notes (updated 24 Nov 2026; later changes are in the commit history and README)
+
+## One source, three outputs
+- Single vector data set: building outlines + room polygons (kes_map_data.json), keyed by SCC building number + SCC room code.
+- Interactive page (embeddable, single HTML file, base image inlined): pan / pinch / wheel zoom, tap building or room, room highlight + swoop.
+- Print: Site map A3 landscape (whole site, key, north arrow, source note) and Building sheet A4 portrait (map + room list). Same data, nothing redrawn by hand.
+- Planned: grit plan = same base + a routes layer (routes/metres/gates to be re-traced on the new base).
+
+## Embedding in the KES Safe Site app
+- Host index.html in an iframe, or paste as an asset. Add `#embed=1` to hide the intro boxes.
+- Open a building or room by URL: `#b=QB` or `#b=QB&r=G0017` (b = plan code, r = SCC room code).
+- postMessage in: `{type:'kes:select', building:'QB'}`, `{type:'kes:room', building:'QB', room:'G0017'}`, `{type:'kes:home'}`.
+- postMessage out (source 'kes-map'): `ready`, `building {building, scc}`, `room {building, scc, room}`, `home`.
+- `window.KESMap.select/room/home/buildings()` available when same-origin.
+
+## Geography rules
+- Title-deed outline sets where each building sits. Where an SCC floor plan has been traced, the SCC drawing replaces the title-deed shape, rigidly (no stretching).
+- A building's outline = union of ALL its floors, with voids / stairwells / gaps filled so it is one complete footprint (never separate blocks per level).
+- Only current buildings are drawn. Decommissioned rooms (e.g. garage store G0004, demolished 2022) are hidden completely.
+
+## Building facts (confirmed by Iain)
+- Bailey = Music Block (SCC 14408), the curved crescent; the only music rooms on site.
+- H Block = old science area, still science, includes the LRC library at the SW tip (LRC is merged into H Block).
+- New Chem Block (SCC 16150, "Science Building" in the SCC set) sits between H Block and 6th Form; 2020 build, H11-H14, prep rooms, toilets; not connected to H Block.
+- 6th Form Block = SCC VI Form Mobile 14409 (KES: Young Block).
+- Rooms 51-52 = MFL Mobile 14410; Rooms 40-41 = 15057; Rooms 42-43 = 01136.
+- Bader Hall (01133) includes the History Block (new extension) and staircases S0-S3 (S = staircase, not science).
+- Johnson (01123) is ONE complete building; S Block is part of it, not separate.
+- Garages: three, beside Bailey (SCC 01137). D&T (01135) at NE end of Bader. Greenhouse not drawn separately.
+- Materials (Iain, 24 Nov): all buildings are red brick EXCEPT Bailey (Music Block), New Chem (Science) and the History Block extension, which are rendered and magnolia. Bailey has a living roof (heather and other scrub).
+
+## Room code rule
+- SCC room codes (G0001 etc.) repeat across buildings. A room belongs to a building only via SCC building code + room code together. The build drops any traced room whose code is not in its own building's SCC list; links written back to the app must use building code + room code.
+- 6th Form (14409) has G0001-G0006 repeated inside the same building: check those rooms.
+
+## Status of traces
+- Traced: Q, Pavilion, Sports Centre (weak), D&T, Gazebo, Kingshill, 42-43, 40-41 (rough), Johnson (all floors), 6th Form, 51-52, New Chem (manual fit), Garages (loose), Bailey, Bader basement/ground/first/third.
+- Not yet placed: Bader second floor and the 2020 extension (History) sheets, S Block rooms have no SCC codes, Sports Centre first floor.
+
+## Linking to the app and asset register
+- KES room to SCC room links are missing for most rooms (none for Bailey). Use "Pick on plan"; picks are stored locally and need writing back to the app's room records.
+- When writing back: move app building HI (History) under Bader (BA) and SB (S Block) under Johnson (JH); app building SC (Science Block, 16150) maps to New Chem.
+- Asset register: key assets by SCC building + SCC room code, then they can be located on the map.
+- Grit routes and gates still need re-tracing by Iain on the new base. Meter and stoptap positions are now placed (approximate) - see 24 Nov section.
+
+## Added 20 Nov 2026 (session 2)
+- Room details card: click a room to add note, key, SCC code and KES code. Saved in the browser and in the artifact db (collection roomdetails, keyed group_code + room code).
+- Pitches: Bader rugby pitch drawn over the field, scaled from the running track and posts (track fit centre (1727,362), 5.8 deg; posts (1753,220) and (1559,372) = try lines, 100 m apart, about 0.41 m per plan px). 4G astro pitch dark green with tarmac edge. Tennis courts fitted inside their tarmac.
+- Gates, crossings and barrier are an editable vector layer (button on the zoom controls): turning-circle crossing and two pedestrian gates, Q Block Road crossing and vehicle gate, Sports Centre car park barrier (locked at night), 6th Form car park gate. Positions are estimates from screenshots; Iain adjusts with the editor. Stored in db doc mapfeatures/gates. NOT yet in the print plan.
+- Library (LRC) = H Block, SCC 00259, room G0012. Merged in the app (Room Library, Building H Block).
+- App write-backs done 20 Nov: SCC building codes for Pavilion 14620, Young Block 14409, Rooms 42-43 01136, Rooms 51-52 14410, History Block 01133, S Block 01123. 19 unambiguous KES-to-SCC room matches written (boilers, kitchens, canteens, cleaners, some toilets, New Chem prep). About 140 KES rooms still unlinked (ambiguous names such as Corridor, H1-H10); for the walk-around.
+- Floors: selecting a floor greys and red cross-hatches any part of the footprint with no rooms on that floor, labelled NOT ACCESSIBLE FROM THIS FLOOR. Computed at build from drawn rooms (floor union closed by 12 units), so it updates automatically as rooms are drawn. Only reliable where a floor's rooms are fully drawn (Bader Ground is 8 of 25, so over-hatches).
+- Undrawn rooms: Bader 110, H Block 26, Johnson 34. Causes: History Block extension sheets never placed; tracer loses rooms whose walls are open (door gaps) or whose label is outside the room. Planned fix: gap-tolerant tracing seeded from label positions, checked per floor.
+- History Block extension (SCC Bader 01133 New Extension 2020 sheets, Ground/First/Second, 1:200): rooms re-read from the sheets as rectangles (automatic trace gave wall slivers), aligned across floors by the lift. Placed by hand with the History Block tool (button on zoom controls, db doc mapfeatures/ext). Iain's Google Earth outline of the roof is about 13 x 21 m, 203 m2, a notched L; the title-plan outline for it (nh) is about twice that, so do not fit to nh. Iain is walking the building to confirm; then bake the saved transform into the Bader room polygons.
+- Print plan v57 predates most of these changes.
+
+## Added 24 Nov 2026 (session 3): services, trees
+- Source scans (Iain, 24 Nov): old A3 brochure-style grit plan (oblique illustration by Location Maps Ltd; yellow = gas meters, blue = water meters) and an old A4 "Cold water service main stoptaps" plan (hand-annotated). Positions on the new base are APPROXIMATE, placed by building and road geometry; confirm on the site walk. The A3 illustration is used only as a style/shape guide for the elevations (not copied).
+- Services layer: LAYERS panel bottom-left with tick boxes per type; "Edit positions" drags markers; stored in db doc mapfeatures/services + browser. Gas = yellow square G1-G5; water meters = blue circle W1-W4; stoptaps = white diamond T1-T6. Included in the A3 print with a key and an "approximate" note; markers scaled up in print.
+  - G1 + W1 Johnson Hall visitors' gate (A51); T1 Johnson main drive; G2 front of LRC/H Block by S Block tower; T2 H Block F+E tank / domestic boiler house (right corner); G3 + W2 Sports Pavilion; T3 Q Block footpath at King's Hill Road; G4 Gazebo House; W3 King's Hill Rd between Gazebo House and Leisure Centre; W4 King's Hill Rd outside west end of Bader; T4 Bader Hall, domestic F+E heating above stage; T5 Bader CDT (D&T) kitchen pool on grass verge; G5 King's Hill Rd / A51 corner in the hedge at the foot of Johnson Field; T6 Music Block / Bailey House at Borrowcop Lane junction.
+  - Open question: the A4 labels T6 "Music Block, Bailey Hse" at the A51 / Borrowcop Lane junction, but Bailey (Music Block) is now the crescent NE of Bader. The old plan may predate the move; Iain to confirm.
+- Trees: hedge/bramble/tree masses in the base raster re-drawn as stippled canopies with shaded undersides and soft SE shadows (detected from the existing hedge mask, so no new vegetation invented). Red title boundary restored on top.
+
+## Added 24 Nov 2026 (session 3, later): site view, building flow, elevations
+- Neighbouring properties REMOVED: everything outside the school's own land is masked to plain pale ground (#e6ecf3); home view centred on the school (MB = [290,260,3130,2420]).
+- Site view camera: gentle oblique, 30 deg, north up, "Oblique view" tick box in Layers (off = flat bird's-eye). Implemented as a 2D vertical squash (scaleY(cos tilt)) of the SVG stage, NOT CSS rotateX/perspective: the 3D version made the browser rasterise the map as a bitmap and it looked blurry.
+- Site view materials: brick on every building except Bailey (BY), New Chem (NC), History extension (key nh), which are magnolia render. Bailey living roof (scrub pattern) in the site view. Floors not shown in the site view.
+- BUILDING FLOW: click a building -> isolated and shown as a flat FRONT ELEVATION (south side) with floors stacked and clickable. Click a floor -> flat bird's-eye plan of that floor (NOT ACCESSIBLE hatch). "Back to building" returns to the elevation. Clicking a room / locate = flat plan (room view).
+- ILLUSTRATED ELEVATIONS: drawn procedurally in SVG per building from the footprint parts, with a style table ELS keyed by group code (material, roof, window style, chimneys, tower, arches/quoins). Floor labels as black chips with colour swatch; Basement purple, Ground green, Mezzanine teal, First blue, Second amber, Third red.
+- BASEMENTS: if the first floor is Basement and the building has more than one floor, a ground line cuts across with the basement drawn below as a hatched section.
+- Elevation limits / next steps: every part is full height; windows are an even rhythm, not counted from photos; Bailey's crescent is a straight wall; History extension not shown as magnolia in Bader's elevation.
+- Testing quirks (headless Chrome): needs a large --virtual-time-budget; inject `*{transition:none!important}`, select via KESMap.select('BA'), then cancelAnimationFrame(anim) and setVB(__eb()) for the elevation or setVB(fitBox(bbox(curG),2.6)) for the plan.
+- Still open: T6 location, grit routes + gates in print after Iain's re-trace; floor plan view only verified on Bader.
