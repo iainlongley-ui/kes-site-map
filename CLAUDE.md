@@ -9,7 +9,7 @@ Owner: Iain (Site Supervisor, King Edward VI School, Lichfield; product owner of
 - The app database is the master. The map never keeps its own copy of real data (localStorage `kesBInfo`, `kesLinks`, `kesDetails` and the artifact db are prototype stores being retired).
 - NEVER put asbestos data, staff personal data, keys or passwords in this repo or send asbestos to the map. Asbestos is for the site team only (Iain, Mick Packwood, Stephen Howes), enforced in the app.
 - Room join key is SCC building code + SCC room code together. Codes repeat across buildings.
-- Map group codes differ from app Building codes: R1->4041, R4->4243, R5->5152, NC->SC, JH->[JH,SB], BA->[BA,HI].
+- Map group codes differ from app Building codes only for a few buildings: NC->SC, JH->[JH,SB], BA->[BA,HI]. Every other building (Rooms 40-41, 42-43, 51-52 included) is keyed by its own SCC building code already - don't add stale XW entries for those (v42 removed three that had crept in and were silently dropping live Room updates for exactly those buildings).
 - Do not deploy the Base44 app, change entity permissions, or enable GitHub Pages without Iain's explicit yes.
 - Commit small, message says what and why. One version bump per user-visible change; record it in CHANGELOG.md.
 
