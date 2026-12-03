@@ -30,6 +30,22 @@
 - Garages: three, beside Bailey (SCC 01137). D&T (01135) at NE end of Bader. Greenhouse not drawn separately.
 - Materials (Iain, 24 Nov): all buildings are red brick EXCEPT Bailey (Music Block), New Chem (Science) and the History Block extension, which are rendered and magnolia. Bailey has a living roof (heather and other scrub).
 
+## Construction years, floors, sizes (from the SCC asbestos-register building schedule, 3 Dec 2026 — this page has no asbestos material/condition data, only building stock facts, so it's fine for this repo)
+Each SCC building ID can have several rows (phases/extensions). Block numbers below are the register's own, not SCC building codes.
+- Johnson Hall (01123): 1902 main hall (3 floors, 1086 sqm) + five small additions 1932-1990 (the largest an extra 108 sqm in 1932).
+- Johnson Hall Annexe / H Block (00259): 1932 (2 floors, 1206 sqm) + 1957 (2 floors, 239 sqm) + 1960 (541 sqm) — matches "old science area" being added to in stages.
+- Building Q / QB (01131): 1996 (678 sqm) + a 2004 extension (254 sqm).
+- Bader Hall (01133): 1958 main hall (4 floors, 4377 sqm) + a tiny 2004 bit (5.9 sqm) + the 2020 History Block extension (3 floors, 468 sqm) — confirms the extension's exact size/floors.
+- Bader Hall Technical Block / DT (01135): 1970 (2 floors, 499 sqm) + 1977 (155 sqm).
+- Garage / GA (01137): 1984 (56 sqm) + a 2013 addition (48 sqm) — matches "three garages" if one of the three is counted with the Bader mobile or elsewhere.
+- Leisure Centre / SP (01138): 1996, 2 floors, 1932 sqm.
+- Music Block / Bailey (14408): 2006, 526 sqm.
+- VI Form Mobile / YB (14409): 2007, 439 sqm. Languages Mobile / 5152 (14410): 2009, 166 sqm. Mobile 40-41 / 4041 (15057): 2013, 135 sqm.
+- SEN Building (09491), Kingshill House (10181), Toilet Block (14620): construction year recorded as 0 (not known/not recorded) in the register.
+- Rifle Range (01124, 1959), Swimming Pool (01134, 1970) and five 1970-built unnamed Mobiles (01125-01129, ~108 sqm each): all confirmed demolished — see above, listed here only because they're in the same schedule.
+- Two more rows in the schedule don't match anything on the current map and aren't in the demolished list above either: **"Sectional Concrete Building" (01130, 1960, 18.7 sqm)** and **"Building 11" (01132, 1950, 91.7 sqm)**. Need Iain to confirm whether these still exist (and if so, as what/where) or are also gone.
+- New Chem Block (16150) doesn't appear in this particular schedule at all, despite being on the current map — register gap, not a map problem.
+
 ## Room code rule
 - SCC room codes (G0001 etc.) repeat across buildings. A room belongs to a building only via SCC building code + room code together. The build drops any traced room whose code is not in its own building's SCC list; links written back to the app must use building code + room code.
 - 6th Form (14409) has G0001-G0006 repeated inside the same building: check those rooms.
