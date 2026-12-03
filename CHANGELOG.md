@@ -1,5 +1,11 @@
 # Changelog
 
+## v49.9 (3 Dec 2026)
+- Iain, after seeing the 3D view: the 3D data (`3d/<building>.json`) has its own clean room footprints from the same SCC drawings, including whole floors the flat map has never had drawn - his steer: "we need the old footprints deleted and the new ones grafted on." Built a registration method (fit a similarity transform from rooms both datasets share by SCC code, apply it to every room the 3D source has, verify computationally before writing anything) - same standing-method spirit as the existing redraw method in design-notes.md, written up there in full alongside `tools/register_room_footprints.py`.
+- First building done: Q Block's Ground floor - 33 of its 38 rooms replaced with 3D-derived geometry (straighter, more accurate edges than the old trace). 5 rooms kept their old shape: 3 have no resolved polygon in the 3D source, and 2 (G0032 "Plant"/G0037 "Circ") turned out to be near-duplicate overlapping boxes in the 3D source itself - a data problem worth Iain confirming on site, not patched over by guessing.
+- Verified: valid polygons, no material overlaps beyond that one flagged pair, nothing outside the building's own footprint, fit residual (~4.7px mean on a ~230-unit building) in the same range as the earlier SCC-vector redraw's own precedent; checked live in the browser (all 38 rooms render, room click/Pick-on-plan still work - codes are unchanged, only shapes).
+- The other 15 buildings the 3D source covers are queued in `docs/roadmap.md`, same method, one at a time - starting with the two known real gaps (Sports Centre First floor, Bader Second floor) since those add coverage rather than just tidy existing rooms.
+
 ## v49.1-v49.8 (3 Dec 2026)
 Follow-up fixes and polish on the v49 3D view below, from testing it live in the app. These had been shipped and deployed one at a time but not written up here until now - this entry covers all of them.
 - **v49.1**: the app embeds the map via `srcDoc` (a string of HTML, not a URL), so the new `3d-engine.js` `<script>` and `3d/<code>.json` fetches - plain relative paths - resolved against the app's own origin instead of the map's, and 3D 404'd inside the app even though it worked testing the map directly. Fixed with one `<base href>` tag pinning every relative reference to the map's own GitHub Pages URL.
