@@ -1,5 +1,9 @@
 # Changelog
 
+## v32 (3 Dec 2026)
+- Detailed floor/room view now hides the coloured building material wash (`#allrooms`) so only the room shapes themselves show (Iain: "when the detailed view is selected i want the drawn footprint to diappear and for JUST THE ROOMS to be shown").
+- Rooms are drawn with a small individual gap between them instead of edge-to-edge: each room polygon is scaled in toward its own centroid by a small amount (capped so tiny rooms don't over-shrink), not the whole floor shrunk as one group (Iain: "slightly separate and intentionally gapped... gap each room individually"). This is a display-only change in `buildRooms()` - the underlying `D.roompolys` data from v31 (closed wall-thickness gaps) is untouched.
+
 ## v31 (3 Dec 2026)
 - Rooms now tile each building edge-to-edge instead of floating with a visible gap (wall thickness) between them, across every redrawn building (Iain: "is it possible to make all rooms fit edge to edge in the footprint and not have the gaps?", on seeing Q Block). Each room is grown to meet its neighbours, capped at a small distance (10 units) so it only closes genuine wall-thickness gaps - it does not bleed into real undrawn areas (an empty floor like H Block Mezzanine, or SP First's last couple of missing rooms), which still correctly show as the void/not-yet-drawn overlay from v29.
 - Added `tools/fill_gaps.py` alongside `tools/compute_noacc.py` - run fill_gaps first (it changes room shapes), then compute_noacc (it depends on the current room shapes), after any future redraw.
