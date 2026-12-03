@@ -1,5 +1,10 @@
 # Changelog
 
+## v38 (3 Dec 2026)
+- Added "Create KES room" to the SCC rooms list in the building panel: any SCC room with no matching KES room now shows a button to add one on the spot, instead of having to go via the app's Rooms admin page and type the SCC code in blind (Iain: "we need a way to add a KES room code on the app so we can match SCC codes to KES rooms... on the building detail page... an option to CREATE KES ROOM"). Prompts for the room name, then asks the app to create it (or, if a room of that name already exists in the building, link it to this SCC code instead of duplicating).
+- New `create-room` message in the app bridge (`docs/app-bridge.md`) - admin only, same permission model as the existing `link-room`/`save-building` messages. Needs the matching change on the app side (`src/pages/SitePlan.jsx`) to actually create the `Room` record.
+- A room created this way (or added directly in the app) now shows up in the map's KES room list immediately, without a map rebuild - `appLoad()` merges in any app room not already in the map's own baked-in KES room list for that building.
+
 ## v37 (3 Dec 2026)
 - Removed doors entirely - both the v36 3D door-panel rendering and the v35 door data/extraction - after the 3D version still wasn't what Iain had in mind. Map is back to no door representation at all (pre-v35 state). Rooms, walls, stairs and corridors (v32-v34) are untouched. The extraction method (fitting circles to the flattened swing-arc line segments, reusing each building's existing PDF-to-map transform) is documented in the v35/v36 entries above if doors are revisited later with a clearer idea of what "right" looks like.
 
