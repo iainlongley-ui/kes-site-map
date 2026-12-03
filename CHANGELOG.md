@@ -1,5 +1,9 @@
 # Changelog
 
+## v31 (3 Dec 2026)
+- Rooms now tile each building edge-to-edge instead of floating with a visible gap (wall thickness) between them, across every redrawn building (Iain: "is it possible to make all rooms fit edge to edge in the footprint and not have the gaps?", on seeing Q Block). Each room is grown to meet its neighbours, capped at a small distance (10 units) so it only closes genuine wall-thickness gaps - it does not bleed into real undrawn areas (an empty floor like H Block Mezzanine, or SP First's last couple of missing rooms), which still correctly show as the void/not-yet-drawn overlay from v29.
+- Added `tools/fill_gaps.py` alongside `tools/compute_noacc.py` - run fill_gaps first (it changes room shapes), then compute_noacc (it depends on the current room shapes), after any future redraw.
+
 ## v30 (3 Dec 2026)
 - Sports Centre (Leisure Centre) First floor: 28 rooms now traced from the real SCC vector drawing (was 0). This floor had been skipped in the v28 rollout because there was no pre-existing hand-trace to anchor a fit against; discovered that its PDF and the Ground floor PDF already share one coordinate system (confirmed by overlaying both raw extractions unfitted - walls lined up exactly), so the floor was placed by reusing Ground's existing fit transform directly (anchor residual ~0.02px, i.e. exact) rather than fitting a new one.
 
