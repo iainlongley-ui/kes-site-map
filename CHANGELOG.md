@@ -1,5 +1,8 @@
 # Changelog
 
+## v30 (3 Dec 2026)
+- Sports Centre (Leisure Centre) First floor: 28 rooms now traced from the real SCC vector drawing (was 0). This floor had been skipped in the v28 rollout because there was no pre-existing hand-trace to anchor a fit against; discovered that its PDF and the Ground floor PDF already share one coordinate system (confirmed by overlaying both raw extractions unfitted - walls lined up exactly), so the floor was placed by reusing Ground's existing fit transform directly (anchor residual ~0.02px, i.e. exact) rather than fitting a new one.
+
 ## v29 (3 Dec 2026)
 - Fixed: on a multi-floor building where a floor has no (or only partial) traced geometry, clicking in the empty area used to fall through to the building silhouette underneath and bounce you back to the facade/site view (reported on H Block Mezzanine). The floor overlay now sits above the building shape and swallows clicks, so nothing bounces back.
 - Split the single "not accessible from this floor" grey/red-hatch overlay into two distinct, separately-computed states: grey **void space** (this patch of the building genuinely belongs to a different floor — we have real drawn geometry for it there) and amber **not yet drawn** (no geometry exists for this patch on any floor — a genuine gap in the trace, not a different floor). Dropped the old hatch pattern and permanent on-plan text for plain flat fills; each area now shows its explanation as a hover tooltip instead. The KES rooms panel has matching, accurate banners for whichever applies on the selected floor.
@@ -43,3 +46,4 @@
 - See project notes (elevation refinements).
 ## v4-v18 (24 Nov 2026)
 - Site view, building flow (elevation -> floor plan -> room), illustrated elevations, services layer, trees, materials. Details in docs/design-notes.md.
+
