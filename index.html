@@ -426,7 +426,15 @@ function renderBuilding(){const v=D.groups[cur];
   document.getElementById('bedb').onclick=editBI;
   const q=document.getElementById('q');q.oninput=()=>{query=q.value.toLowerCase();lists()};lists();renderDet()}
 function keepQ(){const q=document.getElementById('q');if(q&&query){q.value=query;lists()}}
-function lists(){const v=D.groups[cur],m=s=>!query||s.toLowerCase().includes(query);let h='';
+let mergeSel=new Set(),mergeBG=null;
+function mergeBar(){const n=mergeSel.size;let el=document.getElementById('mergebar');
+  if(!n){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='mergebar';el.style.cssText='position:sticky;top:0;z-index:5;background:#eef3fb;border:1.5px solid #16294d;border-radius:8px;padding:8px 10px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
+    const L=document.getElementById('lists');if(L)L.insertBefore(el,L.firstChild)}
+  el.innerHTML='<span style="font:600 12.5px Archivo">'+n+' circulation code'+(n>1?'s':'')+' selected</span><span><button class="bt pri" id="mgo" style="padding:4px 10px">Merge into KES room</button> <button class="bt" id="mcx" style="padding:4px 10px">Clear</button></span>';
+  document.getElementById('mgo').onclick=()=>{appMergeRooms(cur,[...mergeSel]);mergeSel.clear();lists()};
+  document.getElementById('mcx').onclick=()=>{mergeSel.clear();lists()}}
+function lists(){if(mergeBG!==cur){mergeSel.clear();mergeBG=cur}const v=D.groups[cur],m=s=>!query||s.toLowerCase().includes(query);let h='';
   const kes=v.kes.filter(r=>m(r.n+' '+r.s+' '+r.i+' '+r.e));
   const scc=v.rooms.filter(r=>(!curFloor||r.f===curFloor)&&m(r.c+' '+r.d));
   const link={};v.kes.forEach(r=>{if(r.s)link[r.s]=r.n});
@@ -441,13 +449,16 @@ function lists(){const v=D.groups[cur],m=s=>!query||s.toLowerCase().includes(que
   const fls=curFloor?[curFloor]:v.floors;
   for(const f of fls){const rs=scc.filter(r=>r.f===f);if(!rs.length)continue;
     if(v.floors.length>1&&!curFloor)h+='<div class="sub" style="margin:10px 0 2px;font-weight:600;color:#1F3864">'+f+' floor ('+rs.length+')</div>';
-    h+=rs.map(r=>'<div class="row'+(RP[r.c]?' loc':' dt')+'" data-s="'+esc(r.c)+'"'+(RP[r.c]?' data-c="'+r.c+'"':'')+'><div>'+esc(r.d)+(link[r.c]?'<small>KES: '+esc(link[r.c])+'</small>':'')+'</div><span>'+'<span class="badge s">'+esc(r.c)+'</span>'+(!link[r.c]?'<span class="pin" data-create="'+esc(r.c)+'" data-d="'+esc(r.d)+'">Create KES room</span>':'')+'</span></div>').join('')}
+    h+=rs.map(r=>{const mk=/circ/i.test(r.d||'')&&!link[r.c]?'<input type="checkbox" class="mrg" data-c="'+esc(r.c)+'"'+(mergeSel.has(r.c)?' checked':'')+' style="vertical-align:middle;margin-right:6px">':'';
+      return '<div class="row'+(RP[r.c]?' loc':' dt')+'" data-s="'+esc(r.c)+'"'+(RP[r.c]?' data-c="'+r.c+'"':'')+'><div>'+mk+esc(r.d)+(link[r.c]?'<small>KES: '+esc(link[r.c])+'</small>':'')+'</div><span>'+'<span class="badge s">'+esc(r.c)+'</span>'+(!link[r.c]?'<span class="pin" data-create="'+esc(r.c)+'" data-d="'+esc(r.d)+'">Create KES room</span>':'')+'</span></div>'}).join('')}
   const L=document.getElementById('lists');L.innerHTML=h;
   L.querySelectorAll('.row.loc').forEach(r=>r.onclick=()=>locate(r.dataset.c));
   L.querySelectorAll('.row.dt[data-s]').forEach(r=>r.onclick=()=>{actRoom=r.dataset.s;renderDet();pb.scrollTop=0});
   L.querySelectorAll('.pin').forEach(p=>p.onclick=ev=>{ev.stopPropagation();if(p.dataset.create)appCreateRoom(cur,p.dataset.create,p.dataset.d);else startPick(p.dataset.n)});
+  L.querySelectorAll('.mrg').forEach(cb=>{cb.onclick=ev=>{ev.stopPropagation();if(cb.checked)mergeSel.add(cb.dataset.c);else mergeSel.delete(cb.dataset.c);mergeBar()}});
   if(Object.keys(LINKS).length&&has){const b=document.createElement('button');b.className='pin';b.style.margin='12px 0';b.textContent='Copy my room links';b.onclick=()=>{const txt=Object.entries(LINKS).map(([k,v])=>k.replace('|',' → ')+' = '+v).join('\n');try{navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Copy blocked'}};L.appendChild(b)}
-  if(actRoom)document.querySelectorAll('.row.loc').forEach(r=>r.classList.toggle('act',r.dataset.c===actRoom))}
+  if(actRoom)document.querySelectorAll('.row.loc').forEach(r=>r.classList.toggle('act',r.dataset.c===actRoom))
+  mergeBar()}
 function slab(f,i,v){const b=bbox(cur),ps=groupPolys(cur),w=b[2]-b[0],h=b[3]-b[1],s=140/Math.max(w,h),ox=(160-w*s)/2,oy=(160-h*s)/2;
   const d=ps.map(p=>'M'+p.map(([x,y])=>((x-b[0])*s+ox).toFixed(1)+' '+((y-b[1])*s+oy).toFixed(1)).join('L')+'Z').join('');
   return '<div class="slab'+(curFloor===f?' on':'')+'" data-f="'+f+'" style="transform:translateZ('+(i*42)+'px)"><svg viewBox="0 0 160 160"><path d="'+d+'"/></svg><i>'+f+'</i></div>'}
@@ -631,10 +642,15 @@ function appCreateRoom(g,c,desc){if(!APPD||!APPD.isAdmin)return;
  if(!name)return;
  if(D.groups[g].kes.some(k=>lc(k.n)===lc(name))){alert('"'+name+'" is already a KES room here — use Pick on plan instead to link it.');return}
  appPost('create-room',{building_code:appCodes(g)[0],name,scc_building:D.groups[g].scc||'',scc_room:c})}
+function appMergeRooms(g,codes){if(!APPD||!APPD.isAdmin||!codes.length)return;
+ const existing=codes.map(c=>kesFor(g,c)).find(Boolean)||'';
+ const name=(window.prompt('KES room name for these '+codes.length+' circulation SCC code'+(codes.length>1?'s':'')+' ('+codes.join(', ')+'):\n\nThey’ll show as separate rows under this one name — e.g. several corridor sections all called "Entry Corridor".'+(existing?'\n\nOne of these is already linked as "'+existing+'" — reuse that name to fold the rest in.':''),existing)||'').trim();
+ if(!name)return;
+ appPost('merge-rooms',{building_code:appCodes(g)[0],name,scc_building:D.groups[g].scc||'',scc_rooms:codes})}
 function appLoad(d){APPD=d;
  for(const r of d.rooms){const g=appGroup(r.building_code);if(!D.groups[g])continue;
-  if(!D.groups[g].kes.some(k=>lc(k.n)===lc(r.name)))D.groups[g].kes.push({n:r.name,i:r.occupant_initials||'',e:r.extension||'',s:r.scc_room||''});
-  if(r.scc_room&&D.groups[g].kes.some(k=>lc(k.n)===lc(r.name)))LINKS[g+'|'+(D.groups[g].kes.find(k=>lc(k.n)===lc(r.name)).n)]=r.scc_room}
+  if(!D.groups[g].kes.some(k=>lc(k.n)===lc(r.name)&&(k.s||'')===(r.scc_room||'')))D.groups[g].kes.push({n:r.name,i:r.occupant_initials||'',e:r.extension||'',s:r.scc_room||''});
+  if(r.scc_room)LINKS[g+'|'+r.name]=r.scc_room}
  saveLinks();
  for(const g in D.groups){const b=d.buildings.find(x=>x.code===appCodes(g)[0]);if(!b)continue;const o=BI[g]||{};
   if(b.aka!=null&&b.aka!=='')o.aka=b.aka;if(b.year_built)o.built=b.year_built;if(b.contact)o.contact=b.contact;if(b.materials)o.mat=b.materials;if(b.info_note)o.note=b.info_note;BI[g]=o}

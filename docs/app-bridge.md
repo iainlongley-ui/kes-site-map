@@ -5,13 +5,14 @@ The app page `SitePlan.jsx` loads the map in an iframe and handles all data.
 ## App -> map
 `{type:'kes:appdata', data:{buildings, rooms, occupants, remedials, isAdmin...}}` after the map posts `ready` and after every write. Only picked fields are sent. No asbestos.
 
-Any app `Room` not already in the map's own (static, baked-in at build time) KES room list for that building is added to it live in `appLoad()` - so a room created via `create-room`, or added directly in the app's Rooms admin page, shows up on the map immediately without a map rebuild. It won't survive a page reload without a fresh `kes:appdata` push (expected - the app is the source of truth), and it isn't placed on a floor plan until it's also linked to a drawn SCC room.
+Any app `Room` not already in the map's own (static, baked-in at build time) KES room list for that building is added to it live in `appLoad()` - so a room created via `create-room`/`merge-rooms`, or added directly in the app's Rooms admin page, shows up on the map immediately without a map rebuild. It won't survive a page reload without a fresh `kes:appdata` push (expected - the app is the source of truth), and it isn't placed on a floor plan until it's also linked to a drawn SCC room. A room is matched by name AND scc_room together, not name alone - deliberately, so several Room records that share a name (a merged room) each keep their own row instead of collapsing into one.
 
 ## Map -> app (all carry `source:'kes-map'`)
 - `ready`
 - `save-building` {code fields: aka, year_built, materials, contact, info_note} - admin only, Building.update
 - `link-room` - admin only, writes Room.scc_building + Room.scc_room
 - `create-room` {building_code, name, scc_building, scc_room} - admin only, from "Create KES room" on an unmatched SCC room in the building panel; Room.create (or, if a room of that name already exists in the building, Room.update with the SCC link instead of a duplicate)
+- `merge-rooms` {building_code, name, scc_building, scc_rooms:[...]} - admin only, from ticking several unmatched circulation SCC rows in the building panel and choosing "Merge into KES room". Room.create, one per code, all sharing `name` - deliberately NOT one Room with several codes in scc_room, so asbestos/asset matching (which keys off a single scc_room per Room) needs no changes. A code already claimed by any existing Room is left alone rather than reassigned. Several Room rows sharing a name show as separate rows with that name in the KES rooms list - see the app -> map note above.
 - `add-occupant` - any signed-in user, creates RoomOccupant with status Pending
 - `set-occupant` - admin only, status Approved/Rejected/Ended with approved_by/at
 The parent checks `e.source === frame.contentWindow` and performs writes with the user's own permissions.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v39 (3 Dec 2026)
+- Added "Merge into KES room" for circulation spaces: in the SCC rooms list, any unmatched circulation code (SCC description containing "Circ") now gets a tick-box; tick several and a bar appears to merge them under one KES room name (Iain: on New Chemistry, the whole entry corridor is one SCC code but in reality covers several circulation areas - wanted to fold them all under one KES room, e.g. "Entry Corridor").
+- Deliberately NOT one Room record holding several SCC codes: it creates one Room per ticked code, all sharing the chosen name, so asbestos status and asset/REACT matching - which work by matching one scc_room to one Room - need no changes. The KES rooms list shows these as several rows with the same name, each with its own SCC badge, rather than one row with several badges (checked with Iain - the simpler, safer option given this touches asbestos matching).
+- New `merge-rooms` bridge message (`docs/app-bridge.md`), same admin-only model as `create-room`/`link-room`. A code already linked to any Room is left alone, never reassigned.
+- Fixed a bug in the live KES-room-list merge added in v38: it matched a newly-seen app Room by name alone, so a second Room sharing a name (exactly what merging needs) would silently vanish from the list instead of showing as its own row. Now matches by name + SCC code together.
+
 ## v38 (3 Dec 2026)
 - Added "Create KES room" to the SCC rooms list in the building panel: any SCC room with no matching KES room now shows a button to add one on the spot, instead of having to go via the app's Rooms admin page and type the SCC code in blind (Iain: "we need a way to add a KES room code on the app so we can match SCC codes to KES rooms... on the building detail page... an option to CREATE KES ROOM"). Prompts for the room name, then asks the app to create it (or, if a room of that name already exists in the building, link it to this SCC code instead of duplicating).
 - New `create-room` message in the app bridge (`docs/app-bridge.md`) - admin only, same permission model as the existing `link-room`/`save-building` messages. Needs the matching change on the app side (`src/pages/SitePlan.jsx`) to actually create the `Room` record.
