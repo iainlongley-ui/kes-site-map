@@ -87,7 +87,8 @@ body.embed #hint,body.embed #unp{display:none}body.embed #zgate,body.embed #zext
 .na{stroke:#7a2a22;stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.92}.nat{font:700 7px 'Barlow Condensed',Arial,sans-serif;fill:#fff;paint-order:stroke;stroke:#7a2a22;stroke-width:2.2px;text-anchor:middle;pointer-events:none;letter-spacing:.3px}.rm.offf{opacity:0!important;pointer-events:none}.ar.offf{opacity:.1}.rm.flrin{animation:flrin .7s ease-out}@keyframes flrin{from{opacity:.15;fill:rgba(242,183,5,.55)}to{opacity:1}}.rm.show{opacity:1}.rm:hover{fill:rgba(242,183,5,.45)}.rm.act{fill:rgba(242,183,5,.85);stroke:#16294d;stroke-width:1.8px;opacity:1}
 body.hasrooms .bld.sel{fill:rgba(242,183,5,.06);stroke-width:1.6px}body.hasrooms .tag.on{opacity:0}
 .rmt{pointer-events:none;font-family:Oswald;font-weight:600;font-size:15px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#16294d;stroke-width:3px;opacity:0}
-.rmt.show{opacity:1}
+.rmt.show{opacity:1}.rmt.await{fill:#F2B705}.rmt.sm{font-weight:500;stroke-width:2px}
+.await-b{display:inline-block;background:#F2B705;color:#16294d;font:700 11px Archivo,sans-serif;letter-spacing:.04em;border-radius:4px;padding:2px 7px;margin:2px 0 6px}
 .row.loc{cursor:pointer}.row.loc:hover{background:#fff6d6}.row.act{background:#ffe9a0}
 .pin{font-size:11px;color:#16294d;border:1px solid #16294d;border-radius:10px;padding:1px 7px;background:#fff;cursor:pointer;margin-left:6px;font-weight:600}
 .gt{cursor:default}.gt.edit{cursor:move}.gt .hit{fill:transparent;stroke:none}.gt .hdl{display:none;fill:#fff;stroke:#c0392b;stroke-width:1.6px;vector-effect:non-scaling-stroke;cursor:grab}
@@ -263,7 +264,8 @@ function buildRooms(g){gR.innerHTML='';gN.innerHTML='';gRT.innerHTML='';const rp
 function roomClick(c){if(pick_){LINKS[cur+'|'+pick_]=c;saveLinks();appLink(cur,pick_,c);const k=pick_;(pick_=null,document.body.classList.remove('picking'));document.getElementById('pickbar').style.display='none';locate(c);lists();return}locate(c)}
 function locate(c){const rp=(D.roompolys||{})[cur];if(!rp||!rp[c])return;actRoom=c;
   document.querySelectorAll('.rm').forEach(e=>{const a=e.dataset.c===c;e.classList.toggle('act',a);if(a)gR.appendChild(e)});
-  gRT.innerHTML='';const b=rbox(rp[c]);const w=b[2]-b[0],h=b[3]-b[1];const t=document.createElementNS(NS,'text');t.setAttribute('x',(b[0]+b[2])/2);t.setAttribute('y',(b[1]+b[3])/2+5);t.setAttribute('class','rmt show');t.style.fontSize=Math.max(5,Math.min(w,h)*.32)+'px';t.textContent=c;gRT.appendChild(t);
+  gRT.innerHTML='';const b=rbox(rp[c]);const w=b[2]-b[0],h=b[3]-b[1];const kn=kesFor(cur,c),lb=kn||c,fs=Math.max(5,Math.min(h*.32,w/(lb.length*.6)));const t=document.createElementNS(NS,'text');t.setAttribute('x',(b[0]+b[2])/2);t.setAttribute('y',(b[1]+b[3])/2+5);t.setAttribute('class','rmt show'+(kn?'':' await'));t.style.fontSize=fs+'px';t.textContent=lb;gRT.appendChild(t);
+  if(!kn){const u=document.createElementNS(NS,'text');u.setAttribute('x',(b[0]+b[2])/2);u.setAttribute('y',(b[1]+b[3])/2+5+fs*.95);u.setAttribute('class','rmt show await sm');u.style.fontSize=Math.max(3.5,fs*.42)+'px';u.textContent='awaiting KES match';gRT.appendChild(u)}
   
   const pad=Math.max(w,h,60)*1.3,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,tb=[cx-pad,cy-pad,cx+pad,cy+pad];
   flyTo(fitBox(tb,1.0),1100,true);
@@ -338,15 +340,24 @@ function detCSV(){const rows=[['Building','SCC building','SCC room','SCC descrip
   for(const [k,d] of Object.entries(DET)){const i=k.indexOf('_'),g=k.slice(0,i),c=k.slice(i+1),v=D.groups[g]||{},r=(v.rooms||[]).find(x=>x.c===c)||{};
     rows.push([v.name||g,v.scc||'',c,r.d||'',d.kes||'',d.key||'',d.note||'',d.at||''])}
   return rows.map(r=>r.map(csvEsc).join(',')).join('\n')}
+// KES room name for an SCC room (03/12/2026): the app's link first, then a link made on the map, then a name typed in Room details.
+function kesFor(g,c){const v=D.groups[g];if(!v||!c)return '';
+  const a=(v.kes.find(x=>x.s===c)||{}).n;if(a)return a;
+  const b=Object.keys(LINKS).find(x=>x.indexOf(g+'|')===0&&LINKS[x]===c);if(b)return b.slice(g.length+1);
+  const d=DET[g+'_'+c];return (d&&d.kes)||''}
 function renderDet(){const el=document.getElementById('rdet');if(!el)return;
   if(!cur||!actRoom){el.innerHTML='';return}
   const v=D.groups[cur],c=actRoom,k=cur+'_'+c,d=DET[k]||{},r=(v.rooms||[]).find(x=>x.c===c)||{};
   const linked=(v.kes.find(x=>x.s===c)||{}).n||Object.keys(LINKS).filter(x=>x.indexOf(cur+'|')===0&&LINKS[x]===c).map(x=>x.slice(cur.length+1))[0]||'';
   const kes=d.kes!=null?d.kes:linked;
-  el.innerHTML='<div class="rdet"><h2>ROOM DETAILS · '+esc(c)+'</h2><div class="sub" style="margin:0 0 4px">'+esc(r.d||'')+(r.f?' · '+esc(r.f)+' floor':'')+'</div>'
+  const kr=v.kes.find(x=>x.n===kes)||{};
+  el.innerHTML='<div class="rdet"><h2>ROOM · '+esc(kes||c)+'</h2>'
+   +(kes?'':'<span class="await-b">AWAITING KES MATCH</span>')
+   +'<div class="sub" style="margin:0 0 4px">'+(r.f?esc(r.f)+' floor · ':'')+'SCC '+esc((v.scc?v.scc+' ':'')+c)+(r.d?' ('+esc(r.d)+')':'')+(kr.e?' · ext '+esc(kr.e):'')+(kr.i?' · '+esc(kr.i):'')+'</div>'
    +'<label>KES code / room name</label><input id="dk" list="dkl" value="'+esc(kes)+'" placeholder="e.g. K5">'
    +'<datalist id="dkl">'+v.kes.map(x=>'<option value="'+esc(x.n)+'">').join('')+'</datalist>'
    +'<div class="two"><div><label>SCC building</label><input readonly value="'+esc(v.scc||'')+'"></div><div><label>SCC room</label><input readonly value="'+esc(c)+'"></div></div>'
+   +'<div class="two"><div><label>SCC description</label><input readonly value="'+esc(r.d||'')+'"></div><div><label>Floor</label><input readonly value="'+esc(r.f||'')+'"></div></div>'
    +'<label>Key</label><input id="dkey" value="'+esc(d.key||'')+'" placeholder="Key number / tag / fob / code lock">'
    +'<label>Note</label><textarea id="dn" placeholder="Anything useful about this room">'+esc(d.note||'')+'</textarea>'
    +'<button class="bt pri" id="dsv">Save</button><button class="bt" id="dcl">Clear</button><button class="bt" id="dex">Export all (CSV)</button><span class="st" id="dst"></span></div>';
@@ -527,11 +538,13 @@ U.querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=D.unplaced[b.data
    groupPolys(g).forEach(P=>{s+='<polygon points="'+P.map(p=>fx(p[0])+','+fx(p[1])).join(' ')+'" fill="#f1f3f6" stroke="#b7c0cc" stroke-width="'+fx(upm*.25)+'"/>'});
    for(const r of drawn){s+='<polygon points="'+RP[r.c].map(p=>fx(p[0])+','+fx(p[1])).join(' ')+'" fill="'+col+'" fill-opacity=".2" stroke="#16294d" stroke-width="'+fx(upm*.22)+'"/>'}
    for(const r of drawn){const b=rbox(RP[r.c]),w=b[2]-b[0],hh=b[3]-b[1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,names=(km[r.c]||[]).join(' / ');
-    let fs=Math.max(minF,Math.min(maxF,w/(r.c.length*.62),hh*.32));
+    // KES name is the main label; SCC code small underneath. No KES name yet: SCC code in amber, marked as awaiting a match.
+    const main=names||r.c;
+    let fs=Math.max(minF,Math.min(maxF,w/(Math.min(main.length,14)*.62),hh*.32));
     const st2='font-family:Archivo,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:'+fx(fs*.28)+'px;stroke-linejoin:round';
-    const mc=Math.max(4,Math.floor(w*1.15/(fs*.5)));const nm=names.length>mc?names.slice(0,mc-1)+'…':names;
-    s+='<text x="'+fx(cx)+'" y="'+fx(cy+(nm?-fs*.1:fs*.35))+'" font-size="'+fx(fs)+'" font-weight="700" fill="#16294d" style="'+st2+'">'+esc(r.c)+'</text>';
-    if(nm)s+='<text x="'+fx(cx)+'" y="'+fx(cy+fs*.95)+'" font-size="'+fx(fs*.82)+'" font-weight="500" fill="#7a1f1f" style="'+st2+'">'+esc(nm)+'</text>'}
+    const mc=Math.max(4,Math.floor(w*1.15/(fs*.55)));const mn=main.length>mc?main.slice(0,mc-1)+'…':main;
+    s+='<text x="'+fx(cx)+'" y="'+fx(cy-fs*.1)+'" font-size="'+fx(fs)+'" font-weight="700" fill="'+(names?'#16294d':'#a66f00')+'" style="'+st2+'">'+esc(mn)+'</text>';
+    s+='<text x="'+fx(cx)+'" y="'+fx(cy+fs*.85)+'" font-size="'+fx(fs*.62)+'" font-weight="500" fill="'+(names?'#5B6B80':'#a66f00')+'" style="'+st2+'">'+(names?'SCC '+esc(r.c):'awaiting KES match')+'</text>'}
    s+='</svg>';
    h+='<div class="pcell"><div class="pct" style="background:'+col+'"><span>'+esc(f.toUpperCase())+'</span><span>'+drawn.length+' of '+rs.length+' rooms drawn</span></div>'+s+
     (und.length?'<div class="pcn">Not drawn on plan: '+und.slice(0,40).map(r=>esc(r.c)).join(', ')+(und.length>40?' +'+(und.length-40)+' more':'')+'</div>':'')+'</div>'}

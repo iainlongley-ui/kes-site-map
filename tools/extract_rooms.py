@@ -7,6 +7,12 @@ import sys,json,re
 import numpy as np,cv2,pymupdf as fitz
 CODE=re.compile(r'^[BGFSTMRLC]\d{4}[A-Z]?$')
 S=3.0           # pixels per PDF point
+def open_page(pdf):
+    """First page, with any /Rotate baked into the content so text and line work share one coordinate frame
+    (the 2020-21 new-build sheets are stored rotated 90 degrees)."""
+    pg=fitz.open(pdf)[0]
+    if pg.rotation:pg.remove_rotation()
+    return pg
 def wall_width(pg):
     """Wall strokes are the heaviest line weight that carries a real share of the drawing (door swings, windows, fittings are lighter)."""
     tot={}
@@ -74,64 +80,114 @@ def leaders(pg,lab_boxes,mw):
                             best=(dd,qx+(qx-px)/ln*3,qy+(qy-py)/ln*3)
         if best:out[code]=(best[1],best[2])
     return out
+def close_envelope(wall,R=60):
+    """Outside walls are broken by window and door openings far wider than an internal door. Find each building's
+    envelope (walls closed by R pt: grown, holes filled, shrunk back) and draw its outline in as a wall, in place."""
+    r=R*S;H,W=wall.shape
+    near=(cv2.distanceTransform((wall==0).astype(np.uint8),cv2.DIST_L2,5)<=r).astype(np.uint8)
+    ff=near.copy();mask=np.zeros((H+2,W+2),np.uint8)
+    cv2.floodFill(ff,mask,(0,0),2)                      # outside (page corners are empty)
+    solid=(ff!=2).astype(np.uint8)
+    env=(cv2.distanceTransform(solid,cv2.DIST_L2,5)>r-1).astype(np.uint8)   # erode back: closed outline of the building
+    cs,_=cv2.findContours(env,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(wall,cs,-1,255,2)
 def extract(pdf,maxr=36,maxfrac=0.18):
-    pg=fitz.open(pdf)[0];W,H=int(pg.rect.width*S)+2,int(pg.rect.height*S)+2
+    """Seeds are individual labels (codes repeat between buildings on one sheet). Returns per-seed masks."""
+    pg=open_page(pdf);W,H=int(pg.rect.width*S)+2,int(pg.rect.height*S)+2
     wall=np.zeros((H,W),np.uint8)
     for pl in lines(pg):
         a=np.array([(x*S,y*S) for x,y in pl],np.int32).reshape(-1,1,2);cv2.polylines(wall,[a],False,255,1)
-    boxes=[];lab=labels(pg,boxes);ld=leaders(pg,boxes,wall_width(pg)+0.01)
-    lab=[(c,ld[c][0],ld[c][1]) if c in ld else (c,x,y) for c,x,y in lab]
-    pts=[(c,int(x*S),int(y*S)) for c,x,y in lab]
+    raw=wall.copy()                 # line work as drawn: used to tell the drawings on a sheet apart
+    close_envelope(wall)
+    boxes=[];lab=labels(pg,boxes);mw=wall_width(pg)+0.01
+    ld=leaders(pg,boxes,mw)          # keyed by code; only used when the code is unique on the sheet
+    cnt_code={}
+    for c,_,_ in lab:cnt_code[c]=cnt_code.get(c,0)+1
+    seeds=[]
+    for i,(c,x,y) in enumerate(lab):
+        if c in ld and cnt_code[c]==1:x,y=ld[c]
+        seeds.append((i,c,int(x*S),int(y*S)))
     done={};rad={}
-    # drop the page frame / outer lines: a room must not touch the image border
     for r in range(0,maxr+1):
         k=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)) if r else None
         m=cv2.dilate(wall,k) if r else wall
         n,cc=cv2.connectedComponents((m==0).astype(np.uint8),connectivity=4)
-        # labels per component
-        cnt={}
-        for c,x,y in pts:
-            if 0<=y<H and 0<=x<W:
-                if cc[y,x]==0:                                   # label sits on a wall line: use the nearest open pixel
-                    y0,y1,x0,x1=max(0,y-12),min(H,y+13),max(0,x-12),min(W,x+13);sub=cc[y0:y1,x0:x1]
-                    yy,xx=np.nonzero(sub)
-                    if not len(yy):continue
-                    j=np.argmin((yy+y0-y)**2+(xx+x0-x)**2);i=sub[yy[j],xx[j]]
-                else:i=cc[y,x]
-                if i: cnt.setdefault(i,[]).append(c)
+        comp={}
+        for i,c,x,y in seeds:
+            if not(0<=y<H and 0<=x<W):continue
+            if cc[y,x]==0:
+                y0,y1,x0,x1=max(0,y-12),min(H,y+13),max(0,x-12),min(W,x+13);sub=cc[y0:y1,x0:x1]
+                yy,xx=np.nonzero(sub)
+                if not len(yy):continue
+                j=np.argmin((yy+y0-y)**2+(xx+x0-x)**2);ci=sub[yy[j],xx[j]]
+            else:ci=cc[y,x]
+            if ci:comp.setdefault(ci,[]).append((i,c))
         sizes=np.bincount(cc.ravel(),minlength=n)
-        for i,cs in cnt.items():
-            if len(cs)!=1:continue
-            c=cs[0]
-            if c in done:continue
-            if sizes[i]>maxfrac*H*W:continue
-            ys,xs=np.where(cc==i)
+        for ci,ss in comp.items():
+            if len({c for _,c in ss})!=1:continue          # more than one room code in this space: not closed yet
+            ids=[i for i,_ in ss]
+            if all(i in done for i in ids):continue
+            if sizes[ci]>maxfrac*H*W:continue
+            ys,xs=np.where(cc==ci)
             if xs.min()<=1 or ys.min()<=1 or xs.max()>=W-2 or ys.max()>=H-2:continue
-            done[c]=(cc==i);rad[c]=r
-    return pg,wall,lab,done,rad
+            msk=(cc==ci)
+            for i in ids:
+                if i not in done:done[i]=msk;rad[i]=r
+    # Open-plan spaces (corridors, landings, lift lobbies) have no wall between their labels. Share each such space
+    # between its remaining labels by nearest label, and flag those rooms as approximate.
+    approx=set()
+    taken=np.zeros((H,W),bool)
+    for m in {id(m):m for m in done.values()}.values():taken|=m
+    sizes=np.bincount(cc.ravel(),minlength=n)
+    left={}
+    for i,c,x,y in seeds:
+        if i in done or not(0<=y<H and 0<=x<W):continue
+        ci=cc[y,x]
+        if ci==0:
+            y0,y1,x0,x1=max(0,y-12),min(H,y+13),max(0,x-12),min(W,x+13);sub=cc[y0:y1,x0:x1];yy,xx=np.nonzero(sub)
+            if not len(yy):continue
+            j=np.argmin((yy+y0-y)**2+(xx+x0-x)**2);ci=sub[yy[j],xx[j]];x,y=xx[j]+x0,yy[j]+y0
+        left.setdefault(ci,[]).append((i,c,x,y))
+    for ci,ss in left.items():
+        if not ci or sizes[ci]>maxfrac*H*W:continue
+        ys,xs=np.where(cc==ci)
+        if xs.min()<=1 or ys.min()<=1 or xs.max()>=W-2 or ys.max()>=H-2:continue
+        region=(cc==ci)&~taken
+        if not region.any():continue
+        z=np.ones((H,W),np.uint8)
+        for k,(i,c,x,y) in enumerate(ss):z[y,x]=0
+        _,lab_=cv2.distanceTransformWithLabels(z,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+        # label values follow the zero pixels in row-major order
+        order=sorted(range(len(ss)),key=lambda k:(ss[k][3],ss[k][2]))
+        for rank,k in enumerate(order):
+            i=ss[k][0];m=region&(lab_==rank+1)
+            if m.sum()>50:done[i]=m;rad[i]=maxr;approx.add(i)
+    return pg,wall,raw,seeds,done,rad,approx
 def to_polys(pg,wall,done,rad):
-    H,W=wall.shape;L=np.zeros((H,W),np.int32);ids={c:i+1 for i,c in enumerate(done)}
+    """done/rad keyed by seed id. Seeds sharing one mask become one polygon (the first id)."""
+    H,W=wall.shape;L=np.zeros((H,W),np.int32);ids={}
+    seen=[]
+    for s,m in done.items():
+        dup=next((t for t,mm in seen if mm is m),None)
+        if dup is None:seen.append((s,m));ids[s]=len(ids)+1
     free=(wall==0)
-    for c in sorted(done,key=lambda c:(rad[c],done[c].sum())):
-        m=done[c]&(L==0);L[m]=ids[c]
+    for s in sorted(ids,key=lambda s:(rad[s],done[s].sum())):
+        m=done[s]&(L==0);L[m]=ids[s]
     for it in range(max(rad.values(),default=0)):
         grown=L.copy()
-        for c,i in ids.items():
-            r=rad[c]
-            if it>=r:continue
-            mk=((L==i).astype(np.uint8))
-            d=cv2.dilate(mk,np.ones((3,3),np.uint8))>0
-            take=d&free&(grown==0)&(L==0)
-            grown[take]=i
+        for s,i in ids.items():
+            if it>=rad[s]:continue
+            d=cv2.dilate((L==i).astype(np.uint8),np.ones((3,3),np.uint8))>0
+            grown[d&free&(grown==0)&(L==0)]=i
         L=grown
     out={}
-    for c,i in ids.items():
+    for s,i in ids.items():
         m=(L==i).astype(np.uint8)
         cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
         if not cs:continue
         cn=max(cs,key=cv2.contourArea);ap=cv2.approxPolyDP(cn,1.2,True).reshape(-1,2)
         if len(ap)<3:continue
-        out[c]=[[round(x/S,2),round(y/S,2)] for x,y in ap]
+        out[s]=[[round(x/S,2),round(y/S,2)] for x,y in ap]
     return out
 TITLE=re.compile(r'^(.*?)\s*\((\d{5})\)\s*-\s*(Ground Floor|First Floor|Second Floor|Third Floor|Fourth Floor|Basement|Mezzanine|Roof)')
 def titles(pg):
@@ -144,42 +200,59 @@ def titles(pg):
                 x0,y0,x1,y1=l['bbox'];out.append({'name':m.group(1).strip(),'scc':m.group(2),'floor':m.group(3).replace(' Floor',''),'x':(x0+x1)/2,'y':(y0+y1)/2,'x0':x0,'x1':x1,'y0':y0,'y1':y1})
     return out
 PFX={'B':'Basement','G':'Ground','F':'First','S':'Second','T':'Third','M':'Mezzanine','R':'Roof','L':'Lower','C':'Ground'}
-def sheet(pdf,gap=12):
-    """-> drawings [{name,scc,floor,rooms{code:poly}}] in PDF points. Pieces of line work are grouped by gap; each room goes to the nearest drawing title
-    whose floor matches the room code's floor letter (G0001 = Ground, F0001 = First, S = Second, T = Third, B = Basement, M = Mezzanine)."""
-    pg,wall,lab,done,rad=extract(pdf);polys=to_polys(pg,wall,done,rad)
+def sheet(pdf,gap=8):
+    """-> drawings [{name,scc,floor,rooms{code:poly}}] in PDF points.
+    Every room code label is its own seed. Rooms are grouped by floor letter, split into drawings by adjacency,
+    and each drawing is matched to the nearest title for that floor."""
+    pg,wall,raw,seeds,done,rad,approx=extract(pdf);polys=to_polys(pg,wall,done,rad)
+    code={i:c for i,c,_,_ in seeds}
     T=[t for t in titles(pg) if t['floor']!='Roof']
-    def cen(p):a=np.array(p);return a[:,0].mean(),a[:,1].mean()
-    # nearest title with the right floor; ties between two buildings' same floor are settled by the cluster of line work the room sits in
-    H,W=wall.shape;k=int(gap*S)
-    n,cc=cv2.connectedComponents((cv2.dilate(wall,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*k+1,2*k+1)))>0).astype(np.uint8),connectivity=8)
-    def cl(x,y):
-        px,py=int(x*S),int(y*S)
-        return int(cc[py,px]) if 0<=py<H and 0<=px<W else 0
-    boxes={}
-    for i in range(1,n):
-        ys,xs=np.where(cc==i)
-        if len(xs)>40:boxes[i]=(xs.min()/S,ys.min()/S,xs.max()/S,ys.max()/S)
-    def dist(t,b):
-        dx=max(b[0]-t['x'],0,t['x']-b[2]);dy=max(b[1]-t['y'],0,t['y']-b[3]);return (dx*dx+dy*dy)**.5
-    # cluster -> title, per floor letter
+    # Group by floor letter first (G0001 = Ground, F = First, S = Second ...), then split each floor's rooms into
+    # drawings: rooms of one drawing share walls, so their outlines sit within `gap` pt of each other.
+    def bb(p):a=np.array(p);return a[:,0].min(),a[:,1].min(),a[:,0].max(),a[:,1].max()
+    def bgap(a,b):return max(a[0]-b[2],b[0]-a[2],a[1]-b[3],b[1]-a[3],0)
+    B={s:bb(p) for s,p in polys.items()}
+    def tdist(t,b):return bgap((t['x0'],t['y0'],t['x1'],t['y1']),b)
     assign={}
-    seeds=[(c,cen(p)) for c,p in polys.items()]
-    for c,(x,y) in seeds:
-        fl=PFX.get(c[0]);cand=[t for t in T if t['floor']==fl or (fl=='Ground' and t['floor']=='Ground')]
+    floors={}
+    for s in polys:floors.setdefault(PFX.get(code[s][0],'Ground'),[]).append(s)
+    for fl,ss in floors.items():
+        parent={s:s for s in ss}
+        def f(x):
+            while parent[x]!=x:parent[x]=parent[parent[x]];x=parent[x]
+            return x
+        for i,a_ in enumerate(ss):
+            for b_ in ss[i+1:]:
+                if bgap(B[a_],B[b_])<=gap:parent[f(a_)]=f(b_)
+        groups={}
+        for s in ss:groups.setdefault(f(s),[]).append(s)
+        cand=[t for t in T if t['floor']==fl] or T
         if not cand:continue
-        ci=cl(x,y);b=boxes.get(ci)
-        if b:t=min(cand,key=lambda t:dist(t,b)+0.02*((t['x']-x)**2+(t['y']-y)**2)**.5)
-        else:t=min(cand,key=lambda t:(t['x']-x)**2+(t['y']-y)**2)
-        assign[c]=t
+        # each title takes the nearest drawing first (titles sit just under their own drawing); leftovers go to the nearest title
+        pairs=sorted((min(tdist(t,B[s]) for s in g),gi,ti) for gi,g in groups.items() for ti,t in enumerate(cand))
+        gt={};used=set()
+        for d,gi,ti in pairs:
+            if gi in gt or ti in used:continue
+            gt[gi]=ti;used.add(ti)
+        for d,gi,ti in pairs:
+            if gi not in gt:gt[gi]=ti
+        for gi,g in groups.items():
+            for s in g:assign[s]=cand[gt[gi]]
     out={}
-    for c,t in assign.items():
+    for s,t in assign.items():
         key=(t['name'],t['scc'],t['floor'],round(t['x']),round(t['y']))
-        d=out.setdefault(key,{'name':t['name'],'scc':t['scc'],'floor':t['floor'],'rooms':{}})
-        d['rooms'][c]=polys[c]
-    return {'page':[pg.rect.width,pg.rect.height],'labels':sorted({c for c,_,_ in lab}),'drawings':list(out.values()),'missing':sorted({c for c,_,_ in lab}-set(polys))}
+        d=out.setdefault(key,{'name':t['name'],'scc':t['scc'],'floor':t['floor'],'title_at':[round(t['x'],1),round(t['y'],1)],'rooms':{}})
+        c=code[s]
+        if c in d['rooms']:c=c+'#'+str(s)        # same code twice in one drawing: keep both, flag it
+        d['rooms'][c]=polys[s]
+        if s in approx:d.setdefault('approx',[]).append(c)
+    labs=[c for _,c,_,_ in seeds]
+    miss=[]
+    for i,c,x,y in seeds:
+        if i not in polys:miss.append({'code':c,'at':[round(x/S,1),round(y/S,1)]})
+    return {'page':[pg.rect.width,pg.rect.height],'labels':labs,'drawings':list(out.values()),'missing':miss}
 if __name__=='__main__':
     r=sheet(sys.argv[1])
     if len(sys.argv)>2:json.dump(r,open(sys.argv[2],'w'))
     for d in r['drawings']:print(' ',d['name'],d['scc'],d['floor'],'rooms',len(d['rooms']))
-    print('  labels',len(r['labels']),'missing',r['missing'])
+    print('  labels',len(r['labels']),'missing',len(r['missing']),[m['code'] for m in r['missing']])

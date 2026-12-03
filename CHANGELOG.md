@@ -1,5 +1,11 @@
 # Changelog
 
+## v25 (3 Dec 2026)
+- Rooms are labelled by their KES name on the map and on printed sheets (SCC code small underneath in print). No SCC code is shown on the map for a matched room.
+- A room with no KES match yet shows its SCC code in amber with "awaiting KES match", on the map, in print and as a badge in the room panel.
+- Room panel opens with the KES name, SCC building and room code, SCC description and floor, then key, note, room users and open REACTs.
+- tools/extract_rooms.py: fixes for repeated room codes on one sheet, rotated (new-build) sheets, window openings in outside walls, and open-plan spaces (flagged as approximate).
+
 ## v24 (3 Dec 2026)
 - Print dialog: whole site (choose layers), one building (all floors on one sheet with SCC and KES room names, optional room-list pages), or all buildings (walk-around pack).
 - First view is focused on the buildings (zoom out for the fields). Oblique view and Isolate building are always on and removed from the key; the key is a small collapsed tab at the top left.
