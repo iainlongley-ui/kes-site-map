@@ -1,6 +1,8 @@
 # Changelog
 
 ## v24 (3 Dec 2026)
+- Print dialog: whole site (choose layers), one building (all floors on one sheet with SCC and KES room names, optional room-list pages), or all buildings (walk-around pack).
+- First view is focused on the buildings (zoom out for the fields). Oblique view and Isolate building are always on and removed from the key; the key is a small collapsed tab at the top left.
 - Building name plate moved out of the drawing into a small card at the top right of the elevation view; panel header is compact unless editing, so the room list gets more space.
 - Layers/meters key hidden once a building is selected (elevation, floor and room views); still shown on the whole-site view.
 - Fix: the building header (including the Edit building info form) scrolls, so the bottom of the form is reachable.

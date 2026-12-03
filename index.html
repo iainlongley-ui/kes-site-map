@@ -108,6 +108,9 @@ body.gedit #gbar{display:flex}#gbar button{font:600 12px Archivo;border:1px soli
 
 /* ---- v3: services layer, facades, layer panel ---- */
 body.sel #lyr{display:none!important}
+#lyr label:has(#lObl),#lyr label:has(#lIso){display:none!important}
+#lyr:not(.open)>:not(.lh){display:none!important}#lyr:not(.open){padding:5px 10px}#lyr .lh{cursor:pointer;margin:0}#lyr:not(.open) .lh{margin:0}#lyr .lh:after{content:' \25BE';opacity:.6}#lyr.open .lh:after{content:' \25B4'}
+#lyr{top:96px!important;bottom:auto!important;left:16px!important}body.embed #lyr{top:14px!important}
 #lyr{position:absolute;left:16px;bottom:14px;z-index:5;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 9px;font:500 12.5px Archivo,sans-serif;box-shadow:0 2px 10px #0002;max-width:230px}
 #lyr .lh{font:600 11px Oswald;letter-spacing:.14em;color:#1F3864;margin-bottom:4px}
 #lyr label{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;color:var(--ink)}
@@ -231,7 +234,8 @@ function fitBox(b,pad){const sw=map.clientWidth||1000,sh=map.clientHeight||700,a
   const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
   if(hdT&&window.__cover){const r=Math.abs(hdT)*Math.PI/180,c=Math.abs(Math.cos(r)),n=Math.abs(Math.sin(r)),k=window.__cover(hdT),Ws=c*w+n*h,Hs=n*w+c*h,sc=Math.min(sw/(k*Ws),sh/(k*Hs));return [cx-sw/sc/2,cy-sh/sc/2,sw/sc,sh/sc]}
   if(w/h<asp)w=h*asp;else h=w/asp;return [cx-w/2,cy-h/2,w,h]}
-function fullBox(){return fitBox(MB,1.0)}
+let HBc=null;const homeBox=()=>{if(HBc)return HBc;let a=[1e9,1e9,-1e9,-1e9];for(const k in D.polys)for(const [x,y] of D.polys[k]){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}const px=(a[2]-a[0])*.09,py=(a[3]-a[1])*.12;return HBc=[Math.max(MB[0],a[0]-px),Math.max(MB[1],a[1]-py),Math.min(MB[2],a[2]+px),Math.min(MB[3],a[3]+py)]};
+function fullBox(){return fitBox(homeBox(),1.0)}
 setVB(fullBox());
 addEventListener('resize',()=>{if(!anim)setVB(cur?fitBox(bbox(cur),2.6):fullBox())});
 // selection
@@ -447,7 +451,7 @@ U.querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=D.unplaced[b.data
  const mid=()=>({x:map.clientWidth/2,y:map.clientHeight/2});
  document.getElementById('zin').onclick=()=>{halt();const m=mid();zoomAt(1.6,m.x,m.y)};
  document.getElementById('zout').onclick=()=>{halt();const m=mid();zoomAt(1/1.6,m.x,m.y)};
- document.getElementById('zfit').onclick=()=>{if(cur)home();else flyTo(MB,600,false)};
+ document.getElementById('zfit').onclick=()=>{if(cur)home();else flyTo(fullBox(),600,false)};
 })();
 
 // ---- printing: whole-site A3 map or the open building as an A4 sheet ----
@@ -464,6 +468,114 @@ U.querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=D.unplaced[b.data
  window.kesPrepPrint=prep;window.kesRestorePrint=restore;
  window.addEventListener('afterprint',restore);
  pm.addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;e.stopPropagation();pm.classList.remove('on');prep(m);setTimeout(()=>window.print(),250)});
+})();
+// ---- print v2 (3 Dec 2026): dialog -> whole-site map with chosen layers, one building (all floors on one sheet, SCC + KES names), or every building (walk-around pack)
+(function(){
+ const dlg=document.createElement('div');dlg.id='pdlg';
+ dlg.innerHTML='<div class="pbox"><h3>Print</h3>'+
+  '<label class="pr"><input type="radio" name="pw" value="site"> <b>Whole site map</b> (A3 landscape)</label>'+
+  '<div class="po" id="pdSite"><span>Layers:</span>'+
+   '<label><input type="checkbox" id="pdG" checked> Gas meters</label><label><input type="checkbox" id="pdW" checked> Water meters</label><label><input type="checkbox" id="pdT" checked> Water stoptaps</label>'+
+   '<label><input type="checkbox" id="pdGt" checked> Gates &amp; crossings</label><label><input type="checkbox" id="pdR" checked> Grit routes</label><label><input type="checkbox" id="pdK" checked> Key &amp; notes</label></div>'+
+  '<label class="pr"><input type="radio" name="pw" value="bld"> <b>One building</b>: every floor on one sheet, rooms named (SCC and KES)</label>'+
+  '<div class="po"><select id="pdB"></select></div>'+
+  '<label class="pr"><input type="radio" name="pw" value="all"> <b>All buildings</b>: walk-around pack, one sheet per building</label>'+
+  '<div class="po" id="pdOpt"><span>Sheets:</span><select id="pdPaper"><option value="A4">A4 portrait</option><option value="A3">A3 landscape</option></select>'+
+   '<label><input type="checkbox" id="pdList" checked> Add room-list pages to write amendments on</label></div>'+
+  '<div class="pb2"><button id="pdGo">Print</button><button id="pdX" class="g">Cancel</button></div></div>';
+ document.body.appendChild(dlg);
+ const pdoc=document.createElement('div');pdoc.id='pdoc';document.body.appendChild(pdoc);
+ const st=document.createElement('style');st.textContent=
+  '#pdlg{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.45);align-items:center;justify-content:center}#pdlg.on{display:flex}'+
+  '#pdlg .pbox{background:#fff;border-radius:12px;padding:16px 18px;width:min(460px,92vw);max-height:90vh;overflow:auto;font:400 14px Archivo,sans-serif;color:#16294d;box-shadow:0 8px 30px #0005}'+
+  '#pdlg h3{font:600 18px Oswald,Archivo,sans-serif;letter-spacing:.05em;margin:0 0 8px}#pdlg .pr{display:block;margin:10px 0 4px}#pdlg .po{margin:2px 0 4px 24px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}'+
+  '#pdlg .po label{display:inline-flex;gap:4px;align-items:center}#pdlg select{font:inherit;padding:5px 6px;border:1px solid #c9d2e0;border-radius:6px;max-width:100%}'+
+  '#pdlg .pb2{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}#pdlg button{font:600 14px Archivo,sans-serif;padding:9px 18px;border-radius:8px;border:0;background:#16294d;color:#fff;cursor:pointer}#pdlg button.g{background:#eef2f8;color:#16294d}'+
+  '#pdoc{display:none}'+
+  '@media print{body.p-doc>*:not(#pdoc){display:none!important}body.p-doc>#pdoc{display:block!important}body.p-nokey #pkey{display:none!important}'+
+  '.psheet{page:sheet;break-after:page;display:flex;flex-direction:column;overflow:hidden;color:#16294d;font-family:Archivo,sans-serif}'+
+  '.psheet.a4{width:194mm;height:279mm}.psheet.a3{width:404mm;height:279mm}'+
+  '.psh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.6mm solid #16294d;padding-bottom:1.5mm;margin-bottom:2mm}.psh b{font:600 15pt Oswald,Archivo,sans-serif;letter-spacing:.05em}.psh small{font-size:8.5pt;color:#5B6B80}.psh .ak{font-size:8.5pt;color:#5B6B80;display:block;margin-top:.6mm}'+
+  '.pgrid{flex:1;min-height:0;display:grid;gap:2.5mm}.pcell{display:flex;flex-direction:column;min-height:0;min-width:0;border:.3mm solid #16294d;border-radius:1mm;overflow:hidden}'+
+  '.pct{font:600 9pt Oswald,Archivo,sans-serif;letter-spacing:.08em;padding:.8mm 2mm;color:#fff;display:flex;justify-content:space-between}.pcell svg{flex:1;min-height:0;width:100%;display:block}.pcn{font-size:6.5pt;color:#5B6B80;padding:.6mm 2mm;border-top:.2mm solid #d5dce6}'+
+  '.pft{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:2mm;height:27mm;font-size:7.5pt}.pft b{font:600 8pt Oswald,Archivo,sans-serif;letter-spacing:.08em}.pft .nl{border-bottom:.2mm solid #9aa7b8;height:5.2mm}.pft p{margin:.5mm 0 0;font-size:7pt;color:#33425e}'+
+  '.plist{page:plist;break-after:page;color:#16294d;font-family:Archivo,sans-serif}.plist h2{font:600 13pt Oswald,Archivo,sans-serif;letter-spacing:.05em;margin:0 0 1mm}.plist h4{font:600 9.5pt Oswald,Archivo,sans-serif;letter-spacing:.08em;margin:3mm 0 1mm;color:#1F3864}'+
+  '.plist table{width:100%;border-collapse:collapse;font-size:8.5pt}.plist th{font:600 7.5pt Archivo,sans-serif;text-align:left;color:#5B6B80;border-bottom:.3mm solid #16294d;padding:.6mm 1mm}.plist td{border-bottom:.2mm solid #c9d2e0;padding:1mm;height:6.4mm;vertical-align:middle}.plist tr{break-inside:avoid}.plist td.w{width:38%}'+
+  '}';
+ document.head.appendChild(st);
+ const ps=document.createElement('style');document.head.appendChild(ps);
+ const $=id=>document.getElementById(id);
+ const FCP={Basement:'#7b5aa6',Ground:'#2f9e6e',Mezzanine:'#16a3b5',First:'#2b7bd0',Second:'#ef9f1c',Third:'#d6455d'};
+ const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+ const fx=n=>Math.round(n*10)/10;
+ const kesMap=g=>{const m={};D.groups[g].kes.forEach(r=>{const c=r.s||LINKS[g+'|'+r.n];if(c)(m[c]=m[c]||[]).push(r.n)});return m};
+ const unmatched=g=>D.groups[g].kes.filter(r=>!(r.s||LINKS[g+'|'+r.n]));
+ const hasRooms=g=>{const v=D.groups[g];return (v.rooms&&v.rooms.length)||(v.kes&&v.kes.length)};
+ function sheet(g,paper){
+  const v=D.groups[g],RP=(D.roompolys||{})[g]||{},km=kesMap(g),out=((D.outside||{})[g]||[]);
+  const land=paper==='A3',n=Math.max(1,v.floors.length),cols=Math.min(n,land?3:(n>1?2:1)),rows=Math.ceil(n/cols);
+  const pageW=land?404:194,areaH=279-14-29,cellW=(pageW-2.5*(cols-1))/cols,cellH=areaH/rows-8;
+  let a=[1e9,1e9,-1e9,-1e9];const grow=P=>{for(const [x,y] of P){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}};
+  Object.values(RP).forEach(grow);if(a[0]>1e8)groupPolys(g).forEach(grow);
+  const pad=Math.max(a[2]-a[0],a[3]-a[1])*.03,vx=a[0]-pad,vy=a[1]-pad,vw=a[2]-a[0]+2*pad,vh=a[3]-a[1]+2*pad;
+  const upm=Math.max(vw/cellW,vh/cellH),minF=2.0*upm,maxF=3.8*upm;
+  const ak=akaOf(g);
+  let h='<section class="psheet '+(land?'a3':'a4')+'"><div class="psh"><div><b>KES SITE PLAN — '+esc(v.name)+'</b><span class="ak">'+(ak.length?'Also known as: '+ak.map(esc).join(' · ')+' · ':'')+(v.scc?'SCC building '+esc(v.scc):'No SCC number yet')+'</span></div><small>Printed '+today()+'</small></div><div class="pgrid" style="grid-template-columns:repeat('+cols+',1fr)">';
+  for(const f of v.floors){
+   const col=FCP[f]||'#5B6B80',rs=v.rooms.filter(r=>r.f===f),drawn=rs.filter(r=>RP[r.c]&&!out.includes(r.c)),und=rs.filter(r=>!RP[r.c]||out.includes(r.c));
+   let s='<svg viewBox="'+fx(vx)+' '+fx(vy)+' '+fx(vw)+' '+fx(vh)+'" preserveAspectRatio="xMidYMid meet">';
+   groupPolys(g).forEach(P=>{s+='<polygon points="'+P.map(p=>fx(p[0])+','+fx(p[1])).join(' ')+'" fill="#f1f3f6" stroke="#b7c0cc" stroke-width="'+fx(upm*.25)+'"/>'});
+   for(const r of drawn){s+='<polygon points="'+RP[r.c].map(p=>fx(p[0])+','+fx(p[1])).join(' ')+'" fill="'+col+'" fill-opacity=".2" stroke="#16294d" stroke-width="'+fx(upm*.22)+'"/>'}
+   for(const r of drawn){const b=rbox(RP[r.c]),w=b[2]-b[0],hh=b[3]-b[1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,names=(km[r.c]||[]).join(' / ');
+    let fs=Math.max(minF,Math.min(maxF,w/(r.c.length*.62),hh*.32));
+    const st2='font-family:Archivo,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:'+fx(fs*.28)+'px;stroke-linejoin:round';
+    const mc=Math.max(4,Math.floor(w*1.15/(fs*.5)));const nm=names.length>mc?names.slice(0,mc-1)+'…':names;
+    s+='<text x="'+fx(cx)+'" y="'+fx(cy+(nm?-fs*.1:fs*.35))+'" font-size="'+fx(fs)+'" font-weight="700" fill="#16294d" style="'+st2+'">'+esc(r.c)+'</text>';
+    if(nm)s+='<text x="'+fx(cx)+'" y="'+fx(cy+fs*.95)+'" font-size="'+fx(fs*.82)+'" font-weight="500" fill="#7a1f1f" style="'+st2+'">'+esc(nm)+'</text>'}
+   s+='</svg>';
+   h+='<div class="pcell"><div class="pct" style="background:'+col+'"><span>'+esc(f.toUpperCase())+'</span><span>'+drawn.length+' of '+rs.length+' rooms drawn</span></div>'+s+
+    (und.length?'<div class="pcn">Not drawn on plan: '+und.slice(0,40).map(r=>esc(r.c)).join(', ')+(und.length>40?' +'+(und.length-40)+' more':'')+'</div>':'')+'</div>'}
+  const um=unmatched(g);
+  h+='</div><div class="pft"><div><b>KES ROOMS NOT YET MATCHED TO AN SCC ROOM ('+um.length+')</b><p>'+(um.length?um.slice(0,70).map(r=>esc(r.n)).join(' · ')+(um.length>70?' · +'+(um.length-70)+' more':''):'None')+'</p></div>'+
+   '<div><b>NOTES / AMENDMENTS</b><div class="nl"></div><div class="nl"></div><div class="nl"></div><div class="nl"></div></div></div></section>';
+  return h}
+ function listPages(g){
+  const v=D.groups[g],km=kesMap(g),RP=(D.roompolys||{})[g]||{};
+  let h='<section class="plist"><h2>'+esc(v.name)+' — room list</h2><div style="font-size:8pt;color:#5B6B80">'+(v.scc?'SCC building '+esc(v.scc)+' · ':'')+'Printed '+today()+'. Write changes in the right-hand column.</div>';
+  for(const f of v.floors){const rs=v.rooms.filter(r=>r.f===f);if(!rs.length)continue;
+   h+='<h4>'+esc(f.toUpperCase())+' FLOOR ('+rs.length+')</h4><table><tr><th>SCC</th><th>SCC DESCRIPTION</th><th>KES ROOM</th><th>AMEND / NOTES</th></tr>'+
+    rs.map(r=>'<tr><td><b>'+esc(r.c)+'</b>'+(RP[r.c]?'':' <small style="color:#999">*</small>')+'</td><td>'+esc(r.d)+'</td><td>'+esc((km[r.c]||[]).join(' / '))+'</td><td class="w"></td></tr>').join('')+'</table>'}
+  const um=unmatched(g);
+  if(um.length)h+='<h4>KES ROOMS NOT YET MATCHED (write the SCC code)</h4><table><tr><th>KES ROOM</th><th>EXT</th><th>SCC CODE / FLOOR</th><th>NOTES</th></tr>'+um.map(r=>'<tr><td>'+esc(r.n)+'</td><td>'+esc(r.e||'')+'</td><td></td><td class="w"></td></tr>').join('')+'</table>';
+  return h+'<div style="font-size:7pt;color:#5B6B80;margin-top:2mm">* not drawn on the plan yet</div></section>'}
+ function docPrint(groups,paper,lists){
+  const land=paper==='A3';
+  ps.textContent='@page sheet{size:'+(land?'A3 landscape':'A4 portrait')+';margin:8mm}@page plist{size:A4 portrait;margin:10mm}';
+  pdoc.innerHTML=groups.map(g=>sheet(g,paper)+(lists?listPages(g):'')).join('');
+  document.body.classList.add('p-doc');setTimeout(()=>window.print(),300)}
+ function siteLayers(){const keep={g:$('lG').checked,w:$('lW').checked,t:$('lT').checked,gt:$('gatesl').style.display,r:$('pathsl').style.display};
+  const set=(id,on)=>{const e=$(id);if(e.checked!==on){e.checked=on;e.dispatchEvent(new Event('change',{bubbles:true}))}};
+  set('lG',$('pdG').checked);set('lW',$('pdW').checked);set('lT',$('pdT').checked);
+  $('gatesl').style.display=$('pdGt').checked?'':'none';$('pathsl').style.display=$('pdR').checked?'':'none';
+  document.body.classList.toggle('p-nokey',!$('pdK').checked);
+  return ()=>{set('lG',keep.g);set('lW',keep.w);set('lT',keep.t);$('gatesl').style.display=keep.gt;$('pathsl').style.display=keep.r;document.body.classList.remove('p-nokey')}}
+ let undo=null;
+ const after=()=>{document.body.classList.remove('p-doc');pdoc.innerHTML='';if(undo){undo();undo=null}};
+ window.addEventListener('afterprint',after);
+ const sel=$('pdB');
+ function open(){sel.innerHTML=Object.keys(D.groups).filter(hasRooms).map(g=>'<option value="'+g+'"'+(g===cur?' selected':'')+'>'+esc(D.groups[g].name)+'</option>').join('');
+  $('pdR').disabled=!$('pathsl').children.length;if($('pdR').disabled)$('pdR').checked=false;
+  const w=document.querySelector('input[name=pw]:checked');if(!w)document.querySelector('input[name=pw][value='+(cur?'bld':'site')+']').checked=true;
+  dlg.classList.add('on')}
+ $('zprt').onclick=e=>{e.stopPropagation();open()};
+ $('pdX').onclick=()=>dlg.classList.remove('on');dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.classList.remove('on')});
+ $('pdGo').onclick=()=>{const w=document.querySelector('input[name=pw]:checked').value;dlg.classList.remove('on');
+  if(w==='site'){undo=siteLayers();const go=()=>{window.kesPrepPrint('site');setTimeout(()=>window.print(),250)};if(cur){home();setTimeout(go,500)}else go()}
+  else if(w==='bld')docPrint([sel.value],$('pdPaper').value,$('pdList').checked);
+  else docPrint(Object.keys(D.groups).filter(hasRooms),$('pdPaper').value,$('pdList').checked)};
+ window.kesPrintBuilding=g=>docPrint([g],'A4',true);
+ $('lyr').querySelector('.lh').onclick=()=>$('lyr').classList.toggle('open');
+ ['lObl','lIso'].forEach(id=>{const e=$(id);if(e&&!e.checked){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}});
 })();
 // ---- KES Safe Site app bridge: the app (parent page) supplies and saves the data over postMessage; the map holds no keys and no private data
 let APPD=null;
@@ -824,7 +936,7 @@ renderHome();
  window.addEventListener('pointerup',orbEnd,true);window.addEventListener('pointercancel',orbEnd,true);
  window.addEventListener('click',e=>{if(orbMoved){e.stopPropagation();e.preventDefault()}},true);
 
- fullBox=function(){return fitBox(MB,(window.__tilt||0)>1?(Math.abs(HD)>45?0.8:1.12):1)};
+ fullBox=function(){return fitBox(homeBox(),(window.__tilt||0)>1?(Math.abs(HD)>45?0.8:1.12):1)};
  sync(0);setVB(fullBox());
 })();
 </script>
